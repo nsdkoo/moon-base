@@ -109,14 +109,24 @@ input[type=range]{flex:1;accent-color:var(--accent);width:100px;cursor:pointer}
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 52% 95%,#111e2b,#05080d 66%);transition:opacity .48s}
 #loading h1{font-size:26px;margin:19px 0 7px}
 #loading .mark{width:65px;height:65px}
-#track{width:195px;height:2px;background:#ffffff24;margin:32px 0 14px}
-#pfill{background:var(--accent);width:5%;height:100%;transition:width .28s}
-#pstat{font-size:12px;color:#b6c2ca;letter-spacing:.09em;padding:0 28px;text-align:center}
+#loadInfo{width:min(300px,86vw);margin-top:32px;text-align:center}
+#loadStatus{display:flex;justify-content:space-between;gap:10px;font-size:13px;letter-spacing:.04em}
+#pvalue{color:var(--accent);font:14px/1.5 var(--mono)}
+#track{position:relative;overflow:hidden;height:4px;background:#ffffff24;margin:10px 0 15px;border-radius:2px}
+#pfill{background:var(--accent);width:0;height:100%;transition:width .2s}
+#track:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff6,transparent);animation:scan 1.8s ease-in-out infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#track:after{animation:none}#pfill{transition:none}}
+#loadHint{font-size:12px;color:#aab7c3}
+#retry{display:none;color:var(--accent);margin-top:14px}
+.failed #loadStatus{justify-content:center;overflow-wrap:anywhere}
+.failed #pvalue,.failed #track,.failed #loadHint{display:none}
+.failed #retry{display:inline-block}
 #restore{display:none;position:fixed;bottom:17px;right:17px;opacity:.18;text-shadow:0 1px 4px #000}
 body.clean #restore{display:grid}
 body.clean #restore:hover{opacity:1}
 @media(max-width:1110px){#event{display:none}}
-@media(max-width:910px){.view-info{bottom:calc(104px + env(safe-area-inset-bottom))}#toast{bottom:auto;top:104px}.status{gap:11px}}
+@media(max-width:1024px){.view-info{bottom:calc(104px + env(safe-area-inset-bottom))}#toast{bottom:auto;top:104px}.status{gap:11px}}
 @media(max-width:640px){
   :root{--margin:17px}header{top:calc(17px + env(safe-area-inset-top))}
   .brand{gap:9px}.brand .mark{width:35px;height:35px}h1{font-size:18px}.brand .micro{font-size:8px;letter-spacing:.11em}
@@ -125,12 +135,14 @@ body.clean #restore:hover{opacity:1}
   .dock{padding:4px;gap:0;border-radius:13px}.dock .divider{margin:0 2px}
   .control,.control.compact{width:43px;height:42px;padding:0;gap:4px}
   .control span{display:none}.control.launch{min-width:73px}.launch span{display:block}
+  #bHome{width:58px}#bHome span{display:block}#bHome .long{display:none}
   .view-info{bottom:calc(86px + env(safe-area-inset-bottom))}
   #sceneSettings,#cameras{width:min(370px,94vw);left:50%;transform:translateX(-50%);right:auto}
   #inspect{top:77px;width:min(300px,88vw)}.panel{max-height:calc(100dvh - 162px);padding:16px}
   .guide{grid-template-columns:1fr}#toast{top:79px;width:max-content}
 }
-@media(max-width:370px){.control,.control.compact{width:38px}.control.launch{min-width:58px}.launch svg{display:none}}
+@media(max-width:380px){.control,.control.compact{width:38px}.control.launch{min-width:58px}.launch svg{display:none}}
+@media(max-width:345px){#bHome{width:40px}#bHome svg{display:none}.dock .divider{display:none}}
 @media(max-height:540px){header{top:12px}.view-info,#event{display:none}#bar{bottom:12px}.panel{max-height:calc(100dvh - 92px)}#inspect{top:12px}#toast{bottom:80px;top:auto}}
 </style>
 </head>
@@ -168,6 +180,7 @@ body.clean #restore:hover{opacity:1}
   <div id="toast" class="toast" role="status" hidden></div>
   <nav id="bar" aria-label="场景控制">
     <div class="dock">
+      <button class="control" id="bHome" data-icon="home" title="返回全景 (R)"><span><span class="long">返回</span>全景</span></button>
       <button class="control" id="bCameras" data-icon="camera" title="切换机位 (0–9 / V / K / U / Y)" aria-expanded="false"><span>机位</span></button>
       <button class="control" id="bTour" data-icon="tour" title="自动切换电影镜头 (C)"><span>巡游</span></button>
       <button class="control" id="bNight" data-icon="moon" title="切换月昼与月夜"><span>月夜</span></button>
@@ -203,7 +216,7 @@ body.clean #restore:hover{opacity:1}
     <p>点击建筑查看用途，点击机器人、列车或飞船进入跟拍。拖动画面即可接管镜头。巡游会在不同区域间自动切换。</p>
     <div class="guide">
       <div>环绕与缩放<kbd>拖动 / 双指捏合</kbd></div><div>平移<kbd>右键拖动</kbd></div>
-      <div>复位<kbd>双击 / R</kbd></div><div>切换机位<kbd>0–9 / V K U Y</kbd></div>
+      <div>返回全景<kbd>双击 / R</kbd></div><div>切换机位<kbd>0–9 / V K U Y</kbd></div>
       <div>电影巡游<kbd>C</kbd></div><div>纯净画面<kbd>F</kbd></div>
       <div>继续或暂停<kbd>空格</kbd></div><div>模拟速度<kbd>S</kbd></div>
       <div>发射与跟踪<kbd>G</kbd></div><div>呼叫运输艇<kbd>J</kbd></div>
@@ -214,8 +227,21 @@ body.clean #restore:hover{opacity:1}
   </section>
 </div>
 <button id="restore" class="icon-button" data-icon="clean" title="恢复界面 (F)"></button>
-<div id="loading"><svg class="mark"><use href="#emblem"/></svg><h1>静海基地</h1><div class="micro">TRQ-1 · TRANQUILITY</div><div id="track"><div id="pfill"></div></div><div id="pstat">载入月面影像</div></div>
+<div id="loading">
+  <svg class="mark"><use href="#emblem"/></svg>
+  <h1>静海基地</h1><div class="micro">TRQ-1 · TRANQUILITY</div>
+  <div id="loadInfo">
+    <div id="loadStatus"><span id="pstat" role="status">正在加载渲染引擎</span><span id="pvalue">0%</span></div>
+    <div id="track" role="progressbar" aria-label="场景加载进度" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="pfill"></div></div>
+    <p id="loadHint">网络顺畅时，首次加载约需 2–5 秒</p>
+    <a id="retry" href="">重新加载</a>
+  </div>
+</div>
 <script>
+setTimeout(()=>{
+  const loading=document.getElementById('loading');
+  if(!loading.hidden) document.getElementById('loadHint').textContent='加载完成后将自动进入基地';
+},5000);
 window.__errors=[];
 addEventListener('error',event=>window.__errors.push(String(event.message || event)));
 addEventListener('unhandledrejection',event=>window.__errors.push(String(event.reason)));
@@ -225,8 +251,13 @@ addEventListener('unhandledrejection',event=>window.__errors.push(String(event.r
 (function () {
 'use strict';
 
+const byId = id => document.getElementById(id);
+function loadingFailed(message) {
+  byId('loading').classList.add('failed');
+  byId('pstat').textContent=message;
+}
 if(!window.THREE) {
-  document.getElementById('pstat').textContent='渲染引擎加载失败 · 请刷新页面重试';
+  loadingFailed('渲染引擎加载失败，请检查网络连接');
   return;
 }
 const T = THREE;
@@ -244,11 +275,17 @@ function random(min = 0, max = 1) {
   return lerp(min, max, seed / 4294967296);
 }
 const color = hex => new T.Color(hex).convertSRGBToLinear();
-const byId = id => document.getElementById(id);
 const canvas = byId('c');
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, .26, 6900);
-const renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+let renderer;
+try {
+  renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+} catch(error) {
+  loadingFailed('无法启动 3D 场景，请检查浏览器的 WebGL 支持');
+  window.__errors.push(String(error));
+  return;
+}
 const parallelShaders = renderer.extensions.has('KHR_parallel_shader_compile');
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -3399,6 +3436,7 @@ function announce(text,code) {
   byId('telemetry').textContent=code;
 }
 const icons={
+  home:'M3 10.5 12 3l9 7.5 M5 9v12h5v-7h4v7h5V9',
   camera:'M3 6h5l2-3h4l2 3h5v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   tour:'M4 5l6 3v12l-6-3z M10 8l6-3 5 3v12l-5-3-6 3 M16 5v12',
   moon:'M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1z',
@@ -3607,6 +3645,9 @@ function pick(x,y) {
   }
   if(floor && !state.paused) eject(floor.point.x,floor.point.y+.08,floor.point.z,44,.36,2.1,1.75);
 }
+function resetView() {
+  preset(1,true);
+}
 function bindControls() {
   document.querySelectorAll('[data-icon]').forEach(el=>setIcon(el,el.dataset.icon));
   document.querySelectorAll('[data-flag]').forEach(el=>{el.onclick=()=>toggle(el.dataset.flag);});
@@ -3622,7 +3663,7 @@ function bindControls() {
     bTour:tour, bPause:()=>pause(!state.paused), bNight:()=>setTime(nightLast ? .27 : .86),
     bCameras:()=>menu('cameras','bCameras'), bSettings:()=>menu('sceneSettings','bSettings'),
     bLaunch:()=>flight.launch(true), bHelp:()=>menu('help'), bGuide:()=>menu('help'), helpClose:closeMenus,
-    bClean:()=>toggle('clean'), restore:()=>toggle('clean'), bReset:()=>preset(1),
+    bClean:()=>toggle('clean'), restore:()=>toggle('clean'), bHome:resetView, bReset:resetView,
     bHopper:()=>{jump.dispatch();closeMenus();follow(jump.hopper.userData.actor);},
     bCargo:()=>{jump.dispatchCargo();closeMenus();follow(jump.freightShip.userData.actor);},
     bMeteor:()=>{region.shower();closeMenus();}, inspectX:()=>{closeInspection();stopCamera();},
@@ -3707,7 +3748,7 @@ function bindControls() {
   });
   canvas.addEventListener('pointercancel',release);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('dblclick',()=>preset(1));
+  canvas.addEventListener('dblclick',resetView);
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
     if(state.tour || view.move) takeControl();
@@ -3785,8 +3826,8 @@ function animate(now) {
 }
 // Reassemble the larger maps from parallel requests. Elevations are lossless
 // because the terrain, rocks and camera floor need the exact same samples.
-async function loadStrips(urls) {
-  const loader=new T.ImageLoader();
+async function loadStrips(urls,manager) {
+  const loader=new T.ImageLoader(manager);
   const strips=await Promise.all(urls.map(url=>loader.loadAsync(url)));
   const atlas=document.createElement('canvas');
   atlas.width=strips[0].width;
@@ -3831,18 +3872,31 @@ function applyDetail() {
   remainingDetails--;
 }
 
+function showProgress(percent,message) {
+  const track=byId('track');
+  // A failed preview can add a fallback request or finish after its replacement.
+  if(percent<=Number(track.getAttribute('aria-valuenow')) || byId('loading').classList.contains('failed')) return;
+  track.setAttribute('aria-valuenow',percent);
+  byId('pfill').style.width=percent+'%';
+  byId('pvalue').textContent=percent+'%';
+  if(byId('pstat').textContent!==message) byId('pstat').textContent=message;
+}
+
 async function loadTextures() {
   const {images,previews={}}=Object.assign({"images": {"ridges": "assets/highlands.jpg?v=de95f3caac07", "galaxy": "assets/galaxy.jpg?v=92b2bca4f8b3", "earth": "assets/earth-day.jpg?v=2faa400d1ead", "clouds": "assets/earth_clouds_1024.jpg?v=e70b5e7c1047", "cities": "assets/earth_lights_2048.jpg?v=f9d465bb16d0", "soil": "assets/regolith.jpg?v=83a2721e65b7", "soilNormal": "assets/regolith-normal.jpg?v=e8dec4a2e1b6", "rock": "assets/basalt.jpg?v=dc554be7c115", "rockNormal": "assets/basalt-normal.jpg?v=54cab63dca5e", "height": "assets/height.png?v=cc32790bc29c"}, "previews": {"ridges": ["assets/preview/ridges-0.jpg?v=444f972b48f1", "assets/preview/ridges-1.jpg?v=119fb37d3beb"], "galaxy": ["assets/preview/galaxy.webp?v=7a9f860ad881"], "earth": ["assets/preview/earth.webp?v=3daa257e1b79"], "clouds": ["assets/preview/clouds.webp?v=a27c3933b5c5"], "cities": ["assets/preview/cities.webp?v=0806e42b614d"], "soil": ["assets/preview/soil.webp?v=13a9b38c893f"], "soilNormal": ["assets/preview/soilNormal.webp?v=3fd4643214d6"], "rock": ["assets/preview/rock.webp?v=cb56bf8deca9"], "rockNormal": ["assets/preview/rockNormal.webp?v=d701690f7349"], "height": ["assets/preview/height-0.webp?v=dc5e2d9a6e71", "assets/preview/height-1.webp?v=9a6d8e8b72d2", "assets/preview/height-2.webp?v=b68dd979e76c", "assets/preview/height-3.webp?v=85a1a2348848"]}});
-  const loader=new T.TextureLoader();
+  // Count only the images needed to open the scene, including individual terrain strips.
+  const manager=new T.LoadingManager();
+  showProgress(8,'载入月面影像');
+  manager.onProgress=(_url,done,total)=>showProgress(8+Math.round(56*done/total),'载入月面影像');
+  const loader=new T.TextureLoader(manager);
   const details=new Set();
-  let loaded=0;
   const keys=Object.keys(images);
   await Promise.all(keys.map(async key=>{
     const urls=previews[key];
     let map;
     if(urls) {
       try {
-        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls);
+        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls,manager);
         if(key!=='height') details.add(key);
       } catch {
         // The originals also cover browsers without WebP support.
@@ -3854,8 +3908,6 @@ async function loadTextures() {
     if(!['height','ridges'].includes(key)) map.wrapS=map.wrapT=T.RepeatWrapping;
     if(key==='soil' || key==='rock') map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     assets[key]=map;
-    loaded++;
-    byId('pfill').style.width=(5+17*loaded/keys.length)+'%';
   }));
   remainingDetails=details.size;
   for(const key of keys) {
@@ -3865,22 +3917,21 @@ async function loadTextures() {
 
 async function load() {
   async function stage(percent,message) {
-    byId('pfill').style.width=percent+'%';
-    byId('pstat').textContent=message;
+    showProgress(percent,message);
     await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   const textures=loadTextures();
   initMaterials();
   await textures;
-  await stage(23,'生成静海地形');
+  await stage(68,'生成静海地形');
   backdrop=buildSpace();
   land=buildTerrain();
-  await stage(46,'接通栖居区与空港');
+  await stage(77,'接通栖居区与空港');
   buildDistricts();
   industrialZone();
   const route=buildRoutes();
   serviceInfrastructure();
-  await stage(68,'调度地面车辆与轨道交通');
+  await stage(86,'调度地面车辆与轨道交通');
   flight=launchComplex();
   jump=airTraffic();
   life=buildOperations(route);
@@ -3888,7 +3939,7 @@ async function load() {
   // Lighting determines program variants. Queue links once all lights exist
   // so the driver can compile them while the camera and render targets are set up.
   if(parallelShaders) renderer.compile(scene,camera);
-  await stage(85,'校准光照与镜头');
+  await stage(94,'校准光照与镜头');
   optics=createOptics();
   resize();
   bindControls();
@@ -3912,7 +3963,7 @@ async function load() {
   requestAnimationFrame(animate);
 }
 load().catch(error=>{
-  byId('pstat').textContent='场景加载失败 · '+(error.message || '请检查 WebGL 支持');
+  loadingFailed('场景加载失败 · '+(error.message || '请检查网络连接后重试'));
   console.error(error);
   window.__errors.push(String(error));
 });

@@ -2,8 +2,13 @@
 (function () {
 'use strict';
 
+const byId = id => document.getElementById(id);
+function loadingFailed(message) {
+  byId('loading').classList.add('failed');
+  byId('pstat').textContent=message;
+}
 if(!window.THREE) {
-  document.getElementById('pstat').textContent='渲染引擎加载失败 · 请刷新页面重试';
+  loadingFailed('渲染引擎加载失败，请检查网络连接');
   return;
 }
 const T = THREE;
@@ -21,11 +26,17 @@ function random(min = 0, max = 1) {
   return lerp(min, max, seed / 4294967296);
 }
 const color = hex => new T.Color(hex).convertSRGBToLinear();
-const byId = id => document.getElementById(id);
 const canvas = byId('c');
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, .26, 6900);
-const renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+let renderer;
+try {
+  renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+} catch(error) {
+  loadingFailed('无法启动 3D 场景，请检查浏览器的 WebGL 支持');
+  window.__errors.push(String(error));
+  return;
+}
 const parallelShaders = renderer.extensions.has('KHR_parallel_shader_compile');
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -477,6 +488,7 @@ function announce(text,code) {
   byId('telemetry').textContent=code;
 }
 const icons={
+  home:'M3 10.5 12 3l9 7.5 M5 9v12h5v-7h4v7h5V9',
   camera:'M3 6h5l2-3h4l2 3h5v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   tour:'M4 5l6 3v12l-6-3z M10 8l6-3 5 3v12l-5-3-6 3 M16 5v12',
   moon:'M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1z',
@@ -685,6 +697,9 @@ function pick(x,y) {
   }
   if(floor && !state.paused) eject(floor.point.x,floor.point.y+.08,floor.point.z,44,.36,2.1,1.75);
 }
+function resetView() {
+  preset(1,true);
+}
 function bindControls() {
   document.querySelectorAll('[data-icon]').forEach(el=>setIcon(el,el.dataset.icon));
   document.querySelectorAll('[data-flag]').forEach(el=>{el.onclick=()=>toggle(el.dataset.flag);});
@@ -700,7 +715,7 @@ function bindControls() {
     bTour:tour, bPause:()=>pause(!state.paused), bNight:()=>setTime(nightLast ? .27 : .86),
     bCameras:()=>menu('cameras','bCameras'), bSettings:()=>menu('sceneSettings','bSettings'),
     bLaunch:()=>flight.launch(true), bHelp:()=>menu('help'), bGuide:()=>menu('help'), helpClose:closeMenus,
-    bClean:()=>toggle('clean'), restore:()=>toggle('clean'), bReset:()=>preset(1),
+    bClean:()=>toggle('clean'), restore:()=>toggle('clean'), bHome:resetView, bReset:resetView,
     bHopper:()=>{jump.dispatch();closeMenus();follow(jump.hopper.userData.actor);},
     bCargo:()=>{jump.dispatchCargo();closeMenus();follow(jump.freightShip.userData.actor);},
     bMeteor:()=>{region.shower();closeMenus();}, inspectX:()=>{closeInspection();stopCamera();},
@@ -785,7 +800,7 @@ function bindControls() {
   });
   canvas.addEventListener('pointercancel',release);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('dblclick',()=>preset(1));
+  canvas.addEventListener('dblclick',resetView);
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
     if(state.tour || view.move) takeControl();
@@ -863,8 +878,8 @@ function animate(now) {
 }
 // Reassemble the larger maps from parallel requests. Elevations are lossless
 // because the terrain, rocks and camera floor need the exact same samples.
-async function loadStrips(urls) {
-  const loader=new T.ImageLoader();
+async function loadStrips(urls,manager) {
+  const loader=new T.ImageLoader(manager);
   const strips=await Promise.all(urls.map(url=>loader.loadAsync(url)));
   const atlas=document.createElement('canvas');
   atlas.width=strips[0].width;
@@ -909,18 +924,31 @@ function applyDetail() {
   remainingDetails--;
 }
 
+function showProgress(percent,message) {
+  const track=byId('track');
+  // A failed preview can add a fallback request or finish after its replacement.
+  if(percent<=Number(track.getAttribute('aria-valuenow')) || byId('loading').classList.contains('failed')) return;
+  track.setAttribute('aria-valuenow',percent);
+  byId('pfill').style.width=percent+'%';
+  byId('pvalue').textContent=percent+'%';
+  if(byId('pstat').textContent!==message) byId('pstat').textContent=message;
+}
+
 async function loadTextures() {
   const {images,previews={}}=Object.assign(/*__ASSETS__*/);
-  const loader=new T.TextureLoader();
+  // Count only the images needed to open the scene, including individual terrain strips.
+  const manager=new T.LoadingManager();
+  showProgress(8,'载入月面影像');
+  manager.onProgress=(_url,done,total)=>showProgress(8+Math.round(56*done/total),'载入月面影像');
+  const loader=new T.TextureLoader(manager);
   const details=new Set();
-  let loaded=0;
   const keys=Object.keys(images);
   await Promise.all(keys.map(async key=>{
     const urls=previews[key];
     let map;
     if(urls) {
       try {
-        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls);
+        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls,manager);
         if(key!=='height') details.add(key);
       } catch {
         // The originals also cover browsers without WebP support.
@@ -932,8 +960,6 @@ async function loadTextures() {
     if(!['height','ridges'].includes(key)) map.wrapS=map.wrapT=T.RepeatWrapping;
     if(key==='soil' || key==='rock') map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     assets[key]=map;
-    loaded++;
-    byId('pfill').style.width=(5+17*loaded/keys.length)+'%';
   }));
   remainingDetails=details.size;
   for(const key of keys) {
@@ -943,22 +969,21 @@ async function loadTextures() {
 
 async function load() {
   async function stage(percent,message) {
-    byId('pfill').style.width=percent+'%';
-    byId('pstat').textContent=message;
+    showProgress(percent,message);
     await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   const textures=loadTextures();
   initMaterials();
   await textures;
-  await stage(23,'生成静海地形');
+  await stage(68,'生成静海地形');
   backdrop=buildSpace();
   land=buildTerrain();
-  await stage(46,'接通栖居区与空港');
+  await stage(77,'接通栖居区与空港');
   buildDistricts();
   industrialZone();
   const route=buildRoutes();
   serviceInfrastructure();
-  await stage(68,'调度地面车辆与轨道交通');
+  await stage(86,'调度地面车辆与轨道交通');
   flight=launchComplex();
   jump=airTraffic();
   life=buildOperations(route);
@@ -966,7 +991,7 @@ async function load() {
   // Lighting determines program variants. Queue links once all lights exist
   // so the driver can compile them while the camera and render targets are set up.
   if(parallelShaders) renderer.compile(scene,camera);
-  await stage(85,'校准光照与镜头');
+  await stage(94,'校准光照与镜头');
   optics=createOptics();
   resize();
   bindControls();
@@ -990,7 +1015,7 @@ async function load() {
   requestAnimationFrame(animate);
 }
 load().catch(error=>{
-  byId('pstat').textContent='场景加载失败 · '+(error.message || '请检查 WebGL 支持');
+  loadingFailed('场景加载失败 · '+(error.message || '请检查网络连接后重试'));
   console.error(error);
   window.__errors.push(String(error));
 });
