@@ -66,6 +66,8 @@ function windowBand() {
   });
 }
 function initMaterials() {
+  const compiler = new T.PMREMGenerator(renderer);
+  if (parallelShaders) compiler.compileEquirectangularShader();
   const hull = cladding();
   const cells = paint(1024,512,(ctx,w,h) => {
     ctx.fillStyle='#738593';
@@ -131,7 +133,6 @@ function initMaterials() {
     ctx.fillRect(306,80,13,19);
   });
   env.mapping=T.EquirectangularReflectionMapping;
-  const compiler = new T.PMREMGenerator(renderer);
   scene.environment = compiler.fromEquirectangular(env).texture;
   compiler.dispose();
   env.dispose();

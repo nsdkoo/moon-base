@@ -26,6 +26,7 @@ const canvas = byId('c');
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, .26, 6900);
 const renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+const parallelShaders = renderer.extensions.has('KHR_parallel_shader_compile');
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
@@ -955,6 +956,9 @@ async function load() {
   jump=airTraffic();
   life=buildOperations(route);
   region=meteorField();
+  // Lighting determines program variants. Queue links once all lights exist
+  // so the driver can compile them while the camera and render targets are set up.
+  if(parallelShaders) renderer.compile(scene,camera);
   await stage(85,'校准光照与镜头');
   optics=createOptics();
   resize();

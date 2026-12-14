@@ -10,7 +10,7 @@ permalink: /index.html
 <meta name="theme-color" content="#070a0f">
 <title>静海基地 TRQ-1 · Tranquility Base</title>
 <link rel="icon" href="data:,">
-<link rel="preload" as="script" href="three.min.js?v=9274bbcec8d9">
+<link rel="preload" as="script" href="three.min.js?v=2f050360c667">
 <link rel="preload" as="image" href="assets/preview/ridges-1.jpg?v=119fb37d3beb" crossorigin>
 <link rel="preload" as="image" href="assets/preview/ridges-0.jpg?v=444f972b48f1" crossorigin>
 <link rel="preload" as="image" href="assets/preview/height-2.webp?v=b68dd979e76c" crossorigin>
@@ -220,7 +220,7 @@ window.__errors=[];
 addEventListener('error',event=>window.__errors.push(String(event.message || event)));
 addEventListener('unhandledrejection',event=>window.__errors.push(String(event.reason)));
 </script>
-<script src="three.min.js?v=9274bbcec8d9"></script>
+<script src="three.min.js?v=2f050360c667"></script>
 <script>// 静海基地 TRQ-1 · one world unit is one metre
 (function () {
 'use strict';
@@ -249,6 +249,7 @@ const canvas = byId('c');
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, .26, 6900);
 const renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+const parallelShaders = renderer.extensions.has('KHR_parallel_shader_compile');
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
@@ -958,6 +959,12 @@ function createOptics() {
   const quad = new T.Mesh(new T.PlaneGeometry(2,2),blur);
   quad.frustumCulled = false;
   screen.add(quad);
+  if (parallelShaders) {
+    renderer.compile(screen,lens);
+    quad.material = composite;
+    renderer.compile(screen,lens);
+    quad.material = blur;
+  }
   const pixel = new T.Vector2();
   function resize() {
     renderer.setPixelRatio(sceneScale());
@@ -1070,6 +1077,8 @@ function windowBand() {
   });
 }
 function initMaterials() {
+  const compiler = new T.PMREMGenerator(renderer);
+  if (parallelShaders) compiler.compileEquirectangularShader();
   const hull = cladding();
   const cells = paint(1024,512,(ctx,w,h) => {
     ctx.fillStyle='#738593';
@@ -1135,7 +1144,6 @@ function initMaterials() {
     ctx.fillRect(306,80,13,19);
   });
   env.mapping=T.EquirectangularReflectionMapping;
-  const compiler = new T.PMREMGenerator(renderer);
   scene.environment = compiler.fromEquirectangular(env).texture;
   compiler.dispose();
   env.dispose();
@@ -3870,6 +3878,9 @@ async function load() {
   jump=airTraffic();
   life=buildOperations(route);
   region=meteorField();
+  // Lighting determines program variants. Queue links once all lights exist
+  // so the driver can compile them while the camera and render targets are set up.
+  if(parallelShaders) renderer.compile(scene,camera);
   await stage(85,'校准光照与镜头');
   optics=createOptics();
   resize();

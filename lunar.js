@@ -462,6 +462,12 @@ function createOptics() {
   const quad = new T.Mesh(new T.PlaneGeometry(2,2),blur);
   quad.frustumCulled = false;
   screen.add(quad);
+  if (parallelShaders) {
+    renderer.compile(screen,lens);
+    quad.material = composite;
+    renderer.compile(screen,lens);
+    quad.material = blur;
+  }
   const pixel = new T.Vector2();
   function resize() {
     renderer.setPixelRatio(sceneScale());
