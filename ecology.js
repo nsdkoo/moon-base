@@ -1,246 +1,442 @@
-var ecology={enabled:true,ready:false,hopperTimer:9,launchTimer:0,meteorTimer:18,cargoTimer:16,ships:[],radars:[],ore:[],cargo:null};
-
-function refineFreightTrain(){
-  train.cars.forEach(function(car,index){
-    while(car.children.length)car.remove(car.children[0]);
-    artBox(2.85,.32,5.7,M.dark,0,.63,0,car,.12);
-    artBox(2.45,.23,5.4,M.metal,0,.88,0,car,.08);
-    for(var end=-1;end<=1;end+=2){
-      artBox(1.6,.38,.7,M.dark,0,.3,end*1.7,car,.09);
-      for(var side=-1;side<=1;side+=2){
-        mk(cylG(.43,.43,.27,20),M.dark,side*1.3,.28,end*1.7,car).rotation.z=Math.PI/2;
-        mk(cylG(.25,.25,.3,16),M.metal,side*1.31,.28,end*1.7,car).rotation.z=Math.PI/2;
-        artBeam(new THREE.Vector3(side*1.25,.4,end*1.7-.5),new THREE.Vector3(side*1.25,.4,end*1.7+.5),.09,M.orange,car);
-      }
-      artBox(.32,.24,.9,M.metal,0,.65,end*3.05,car,.04);
-      mk(cylG(.23,.23,.15,12),M.dark,0,.63,end*3.35,car);
+// A vertical transfer vehicle, articulated umbilicals and independent orbital traffic.
+function plume(parent,x,y,z,radius,length) {
+  const shape=new T.CylinderGeometry(radius*.84, radius*1.57,length,32,1,true);
+  shape.translate(0,-length*.5,0);
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+    uniforms:{clock:{value:0}},
+    vertexShader:`
+      varying vec2 vTex;
+      void main(){
+        vTex=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 vTex;
+      uniform float clock;
+      void main(){
+        float strength=pow(clamp(vTex.y,0.,1.),2.81);
+        float wave=.83+.17*sin(vTex.x*69.+clock*31.+vTex.y*14.);
+        vec3 fire=mix(vec3(.046,.34,1.),vec3(.82,1.06,1.46),pow(strength,1.64));
+        gl_FragColor=vec4(fire*(.7+1.5*strength),strength*wave);
+      }`
+  });
+  const jet=mesh(parent,shape,material,x,y,z);
+  jet.userData.joint=true;
+  updates.push(t => {material.uniforms.clock.value=t;});
+  return jet;
+}
+function runway(parent,radius,code) {
+  const m=mats;
+  tube(parent,m.gun,0,.34,0,radius,radius+1,.68,64);
+  tube(parent,m.dark,0,.77,0,radius-.46,radius-.26,.22,64);
+  const paintMap=paint(1024,1024,(ctx,w,h) => {
+    ctx.translate(w/2,h/2);
+    ctx.fillStyle='#373f46';
+    ctx.fillRect(-512,-512,w,h);
+    for(let i=0;i<14;i++) for(let j=0;j<14;j++) {
+      const value=Math.round(random(65,82));
+      ctx.fillStyle='rgb('+value+','+(value+4)+','+(value+7)+')';
+      ctx.fillRect(i*74-515,j*74-515,72,72);
     }
-    if(index===0){
-      artBox(2.45,1.25,4.3,M.light,0,1.65,.25,car,.22);
-      artBox(2.2,1.3,1.65,M.white,0,2.7,-1.6,car,.22);
-      artBox(1.8,.65,.09,M.dark,0,2.85,-2.47,car,.09);
-      artBox(1.55,.37,.06,M.gCold,0,2.87,-2.53,car,.05);
-      artBox(2.4,.17,1.9,M.dark,0,3.45,-1.6,car,.06);
-      for(var side=-1;side<=1;side+=2){
-        artBox(.08,.7,1.03,M.dark,side*1.13,2.85,-1.6,car,.06);
-        artBox(.08,.16,4.2,M.orange,side*1.25,1.45,.2,car,.02);
-        artBeam(new THREE.Vector3(side*1.38,2,-.3),new THREE.Vector3(side*1.38,2,2.25),.045,M.metal,car);
-        for(var vent=0;vent<10;vent++)artBox(.06,.48,.075,M.dark,side*1.25,1.94,vent*.23-.05,car,.01);
-        artBox(.43,.25,.16,M.gWhite,side*.8,1.4,-2.76,car,.05);
-        for(var rung=0;rung<3;rung++)artBox(.14,.07,.7,M.metal,side*1.4,.9+rung*.32,-1.5,car,.015);
+    for(let i=0;i<40000;i++) {
+      ctx.fillStyle=random()<.5?'#15191b23':'#969c972c';
+      ctx.fillRect(random(-512,512),random(-512,512),random(1,5),random(1,5));
+    }
+    ctx.strokeStyle='#dfdccd';
+    ctx.lineWidth=6;
+    for(const radius of [299,443,456]) {
+      ctx.beginPath();
+      ctx.arc(0,0,radius,0,TAU);
+      ctx.stroke();
+    }
+    ctx.fillStyle='#d9a462';
+    for(let i=0;i<80;i++) {
+      ctx.rotate(TAU/80);
+      ctx.fillRect(-11,383,22,42);
+    }
+    ctx.font='bold 135px Arial';
+    ctx.textAlign='center';
+    ctx.fillStyle='#d9d6c8';
+    ctx.fillText(code,0,46);
+  });
+  const surface=mesh(parent,new T.CircleGeometry(radius-.53,72),pbr(0xffffff,.31,.76,{map:paintMap}),0,.895,0);
+  surface.rotation.x=-Math.PI/2;
+  radial(parent,36,radius-.4,(marker,i) => {
+    box(marker,m.metal,0,.82,0,.94,.28,.47);
+    box(marker,i%3===0?m.amber:m.blue,0,1.05,0,.61,.19,.25);
+  });
+  if(!parent.position.y) land.stamp(parent.position.x,parent.position.z,radius*1.55,radius*1.55);
+}
+function launchComplex() {
+  const m=mats;
+  const pad=group(scene,57,0,-32);
+  runway(pad,20,'01');
+  const tower=group(pad,10,0,-4.8);
+  truss(tower,0,0,43,5.6,11,m.metal);
+  box(tower,m.dark,0,19.8,0,2.86,39.6,2.86);
+  for(let i=0;i<12;i++) {
+    box(tower,m.panel,0,i*3.38+1.83,0,3.14,2.98,3.15);
+    box(tower,i%3?m.blue:m.amber,0,i*3.38+2.91,1.61,2.35,.16,.21);
+  }
+  for(const side of [-1,1]) {
+    tube(tower,m.bronze,side*1.77,20.55,2,.19,.19,41.1,12);
+    tube(tower,m.metal,side*2.56,23,-2.56,.098,.098,46,10);
+    beacon(tower,side*2.56,46.5,-2.56,1.55);
+  }
+  const bridges=[];
+  for (const height of [12,26,37]) {
+    box(tower,m.gun,0,height-.65,0,7.3,1.15,6.96);
+    box(tower,m.orange,0,height-.1,0,7.5,.31,7.08);
+    const arm=joint(tower,-2.6,height,1.37);
+    box(arm,m.dark,-2.72,.2,0,5.81,.44,2.56);
+    box(arm,m.bone,-2.72,2,0,5.81,.29,2.42);
+    for(const side of [-1,1]) for(let i=0;i<5;i++) {
+      beam(arm,m.gold,[-1.1*i,.26,side],[-1.1*(i+1),1.94,side],.11);
+      beam(arm,m.gold,[-1.1*i,1.94,side],[-1.1*(i+1),.26,side],.093);
+    }
+    box(arm,m.white,-2.7,.23,1.33,4.8,.11,.08);
+    bridges.push(seal(arm));
+  }
+  for(const side of [-1,1]) {
+    const mast=truss(pad,side*13.8,-10,26,1.5,9,m.gun);
+    tube(mast,m.metal,0,29,0,.048,.13,7,10);
+    beacon(mast,0,32.5,0,1.65);
+  }
+  const ship=joint(pad,0,.91,0);
+  tube(ship,m.carbon,0,5.8,0,4.47,4.86,5.5,48);
+  tube(ship,m.shell,0,19.2,0,4.32,4.58,24.1,64);
+  tube(ship,m.dark,0,32.02,0,4.3,4.33,2.14,64);
+  tube(ship,m.pearl,0,35.1,0,4.03,4.31,4.47,64);
+  tube(ship,m.glass,0,38.18,0,3.77,4.06,1.88,64);
+  tube(ship,m.shell,0,40.21,0,3.15,3.78,2.25,64);
+  tube(ship,m.pearl,0,42.73,0,1.61,3.15,2.81,64);
+  ball(ship,m.gun,0,44.12,0,1.61,.45,1.61);
+  tube(ship,m.dark,0,44.5,0,1.03,1.13,.4,40);
+  for(const h of [6.7,9.3,11,22.2,29.3,31.4,33.2,36.95]) {
+    const r=h>33?4.17:4.68-h*.008;
+    tube(ship,h===29.3 || h===9.3 ? m.orange : m.gun,0,h,0,r,r,h===29.3?1.02:.28,64);
+  }
+  radial(ship,16,4.36,(rib,i) => {
+    box(rib,m.metal,0,17.95,.13,.086,20.7,.13);
+    box(rib,m.dark,0,23.85,.11,1.27,1.62,.16);
+    for(let j=0;j<5;j++) box(rib,m.metal,0,23.23+j*.29,.21,1.14,.084,.09);
+    box(rib,m.panel,0,38.18,-.42,.15,1.92,.24).rotation.x=-.15;
+    if(i%2===0) box(rib,m.blue,0,36.69,-.28,.63,.16,.21);
+  });
+  for(const angle of [-.46,.46,Math.PI-.46,Math.PI+.46]) {
+    const raceway=group(ship);
+    raceway.rotation.y=angle;
+    for(const side of [-1,1]) {
+      tube(raceway,m.metal,side*.23,19,4.58,.098,.128,20.83,12);
+      tube(raceway,m.dark,side*.28,32.7,4.33,.067,.081,6.66,10);
+    }
+    for(let j=0;j<13;j++) box(raceway,m.gun,0,10.22+j*1.52,4.62,.89,.18,.24);
+    for(let j=0;j<8;j++) box(raceway,m.metal,0,5.1+j*.39,4.86,1.12,.09,.12);
+  }
+  radial(ship,32,4.45,(tile,i)=>{
+    box(tile,i%4?m.gun:m.dark,0,7.7,.21,.74,1.14,.12);
+    box(tile,m.metal,0,31.36,-.022,.68,.16,.11);
+    if(i%4===0) box(tile,m.amber,0,10.56,.14,.26,.12,.1);
+  });
+  placard(ship,'T R Q',0,27.07,4.53,3.52,1.31,true);
+  placard(ship,'01',0,18.85,4.53,3.2,1.94,true);
+  const legs=[];
+  for(let i=0;i<4;i++) {
+    const a=(i+.5)*TAU/4;
+    const frame=group(ship);
+    frame.rotation.y=a;
+    tube(frame,m.gun,0,12,4.82,1.16,1.38,15,16);
+    tube(frame,m.shell,0,13.3,4.92,1.16,1.19,11,20);
+    tube(frame,m.orange,0,17.68,4.92,1.21,1.21,.71,20);
+    tube(frame,m.pearl,0,20.46,4.92,.13,1.17,3.15,20);
+    const leg=joint(frame,0,8.3,5.4);
+    beam(leg,m.dark,[0,0,0],[0,-7.81,3.25],.46);
+    beam(leg,m.silver,[0,-4.21,1.81],[0,-8.04,3.32],.32);
+    for(const side of [-1,1]) beam(leg,m.gun,[side*1.07,-3.76,-.61],[0,-7.82,3.25],.22);
+    tube(leg,m.tyre,0,-8.05,3.27,1.02,1.44,.52,12);
+    legs.push(seal(leg));
+  }
+  const engines=joint(ship);
+  const jets=[];
+  radial(engines,6,2.65,engine=>{
+    tube(engine,m.dark,0,2.59,0,.72,1.21,2.56,20);
+    ring(engine,m.metal,0,1.4,0,1.19,.086,24);
+    jets.push(plume(engine,0,1.43,0,1.03,14.8));
+  });
+  const exhaust=new T.PointLight(0x84ccff,0,46,1.75);
+  exhaust.position.y=1.53;
+  ship.add(exhaust);
+  const light=new T.PointLight(0xffb871,0,38,1.6);
+  light.position.set(1,5,1);
+  pad.add(light);
+  seal(engines);
+  seal(ship);
+  seal(pad);
+  const flight={ship,active:false,elapsed:0,stage:'待命',height:0, next:35, launch};
+  function launch(manual=true) {
+    if(!flight.active) {
+      flight.active=true;
+      flight.elapsed=0;
+      flight.stage='撤桥';
+      if(manual && state.paused) pause(false);
+      announce('接驳桥撤离','TRQ 01  /  T−06');
+      if(sound) sound.ping(490);
+    }
+    if(manual) follow(vehicle, true);
+  }
+  const vehicle=actor(ship,'静海一号','TRQ 01  /  ASCENT','四组支腿在离地后折叠，返航时重新放下。垂直运输船在同一个起降坪完成起飞和回收。',19,95,
+    ()=>flight.stage+'  ·  甲板上方 '+Math.round(flight.height)+' m');
+  vehicle.onSelect=()=>launch(true);
+  site(pad,'一号发射场','PAD 01  /  TRANSFER','登船桥分三层撤离，地面灯光确认净空。点击发射场可跟随本次飞行。',18,94,()=>launch(true),()=>flight.stage);
+  land.stamp(57,-21,15,13,'warm',.56);
+  updates.push((t,dt) => {
+    if(!flight.active && state.automatic && t >= flight.next) launch(false);
+    if(flight.active) flight.elapsed+=dt;
+    const s=flight.elapsed;
+    const rising=s>=6 && s<22;
+    const descending=s>=28 && s<48;
+    const power=smooth(4.25,5.88,s)*(1-smooth(17,22,s))+smooth(27,30,s)*(1-smooth(47.95,49,s));
+    const h=285*(smooth(6,22,s)-smooth(28,48,s));
+    if(flight.active) {
+      const phase=s<4.25?'撤桥':s<6?'点火':rising?'升空':s<28?'高空转向':descending?'返航':'接驳';
+      if(phase!==flight.stage) {
+        flight.stage=phase;
+        announce('静海一号 · '+phase,'TRQ 01  /  '+Math.round(h)+' M');
+        if(phase==='点火' && sound) sound.burn();
       }
-      for(var fan=0;fan<2;fan++){
-        mk(cylG(.55,.55,.14,24),M.dark,0,2.36,fan*1.3+.25,car);
-        for(var blade=0;blade<6;blade++){var fin=mk(boxG(.85,.025,.045),M.metal,0,2.45,fan*1.3+.25,car);fin.rotation.y=blade*Math.PI/6;}
+      if(s>=54) {
+        flight.active=false;
+        flight.stage='待命';
+        flight.elapsed=0;
+        flight.next=t+36;
+        announce('飞船已回收','PAD 01  /  SECURED');
       }
-      mk(cylG(.055,.055,1,8),M.metal,.7,3.7,-.9,car);
-      mk(sphG(.12,12,8),M.gAmber,.7,4.23,-.9,car);
-    }else{
-      artBox(2.15,.15,4.7,M.mid,0,1.05,0,car,.05);
-      for(var side=-1;side<=1;side+=2){
-        var wall=artBox(.12,1.35,4.8,M.light,side*1.18,1.72,0,car,.04);wall.rotation.z=-side*.16;
-        artBox(.18,.14,5,M.metal,side*1.3,2.41,0,car,.035);
-        for(var rib=0;rib<7;rib++){
-          var strut=artBox(.15,1.25,.1,M.dark,side*1.29,1.75,-2.15+rib*.7,car,.025);strut.rotation.z=-side*.16;
-          mk(sphG(.045,6,4),M.metal,side*1.4,2.22,-2.15+rib*.7,car);
+    }
+    flight.height=h;
+    ship.position.y=.91+h;
+    ship.position.x=Math.sin(smooth(10,42,s)*Math.PI)*38;
+    ship.rotation.y=smooth(13,37,s)*TAU;
+    const retraction=smooth(.1,4.2,s)-smooth(49,54,s);
+    bridges.forEach((arm,i)=>{arm.rotation.y=.45-1.96*Math.pow(retraction,1+i*.22);});
+    legs.forEach(leg=>{leg.rotation.x=smooth(3,56,h)*.58;});
+    jets.forEach((jet,i)=>{
+      jet.visible=power>.012;
+      jet.scale.y=power*(1+Math.sin(t*47+i)*.073);
+    });
+    exhaust.intensity=power*5.7;
+    light.intensity=power*(1-smooth(0,25,h))*8;
+    if(power>.02 && h<17 && dt>0) {
+      eject(57,1.08,-32,Math.ceil(125*dt),.4,15,1.9);
+    }
+  });
+  return flight;
+}
+
+function transport(parent,large=false) {
+  const craft=group(parent),m=mats;
+  // The bow faces +Z. Cruise jets and lift jets have separate duty cycles.
+  box(craft,m.gun,0,0,0,3.24,2.5,10,.93);
+  box(craft,m.shell,0,.52,1.62,3.73,2.48,6.88,.91);
+  box(craft,m.glass,0,.92,4.35,3.27,1.46,2.84,.57);
+  box(craft,m.pearl,0,.28,5.57,3.36,.87,1.7,.32);
+  box(craft,m.dark,0,-.97,.11,2.86,.93,9.8,.24);
+  box(craft,m.metal,0,1.75,-1.92,2.56,.47,5.5,.14);
+  for(let i=0;i<7;i++) box(craft,m.gun,0,2.03,-4.14+i*.53,2.1,.2,.24);
+  for(const side of [-1,1]) {
+    box(craft,m.gun,side*2.88,.16,-1.07,3.11,.71,5.93,.24).rotation.y=-side*.36;
+    box(craft,m.panel,side*3.35,.56,-.74,2.64,.26,3.78,.09).rotation.y=-side*.36;
+    for(let i=0;i<3;i++) {
+      const engineZ=-4.37+i*2.56;
+      tube(craft,i===2?m.pearl:m.panel,side*4.37,.26,engineZ,1,1,2.42,16).rotation.x=Math.PI/2;
+      tube(craft,m.dark,side*4.37,.26,engineZ-.95,1.08,1.08,.48,16).rotation.x=Math.PI/2;
+    }
+    tube(craft,m.dark,side*4.37,.26,-6.14,.91,1.09,1.33,16).rotation.x=Math.PI/2;
+    tube(craft,m.blue,side*4.37,.26,-6.83,.8,.8,.14,16).rotation.x=Math.PI/2;
+    const jet=plume(craft,side*4.37,.26,-6.86,.68,4.82);
+    jet.rotation.x=Math.PI/2;
+    box(craft,m.orange,side*4.37,1.49,-3.86,.24,3.13,2.06).rotation.z=-side*.28;
+    for(let k=0;k<4;k++) box(craft,m.amber,side*1.85,.69,3.28-k*.8,.12,.32,.5);
+    for(const z of [-2.4,3]) {
+      beam(craft,m.metal,[side*1.12,-.58,z],[side*2.32,-2.04,z],.13);
+      box(craft,m.dark,side*2.32,-2.1,z,.77,.24,1.46);
+    }
+    box(craft,side===1?m.red:m.mint,side*5.32,.36,-1.65,.36,.23,.54);
+  }
+  if(large) {
+    for(let i=0;i<6;i++) {
+      const z=-6-i*2.8;
+      box(craft,m.dark,0,.22,z,3.54,2.63,2.93,.29);
+      for(const side of [-1,1]) {
+        box(craft,i%3===1?m.bronze:m.shell,side*1.61,.17,z,2.44,3.44,2.43,.27);
+        beam(craft,m.metal,[side*2.92,-1.74,z-1.22],[side*2.92,1.92,z+1.22],.105);
+        box(craft,m.amber,side*2.92,.21,z,.08,.18,1.54);
+      }
+    }
+    for (const side of [-1,1]) {
+      box(craft,m.gun,side*3,0,-21.92,7,1.4,3);
+      for(let i=0;i<2;i++) {
+        const x=side*(1.54+3.23*i);
+        tube(craft,m.panel,x,0,-22,1.59,1.5,5.8,20).rotation.x=Math.PI/2;
+        tube(craft,m.dark,x,0,-25.3,1.13,1.46,1.53,20).rotation.x=Math.PI/2;
+        tube(craft,m.blue,x,0,-26.1,1.15,1.15,.18,20).rotation.x=Math.PI/2;
+        plume(craft,x,0,-26.23,1.06,9).rotation.x=Math.PI/2;
+      }
+      for(const z of [-19.26,-5.11]) {
+        box(craft,m.gun,side*2.42,0,z,1.38,4.63,.42,.12);
+        tube(craft,m.metal,side*2.76,1.8,z,.62,.62,.98,16).rotation.x=Math.PI/2;
+        tube(craft,m.gold,side*2.76,1.8,z+.53,.49,.49,.13,16).rotation.x=Math.PI/2;
+      }
+      for(let i=0;i<6;i++) {
+        const z=-6-i*2.8;
+        for(const y of [-1.46,1.79]) {
+          box(craft,m.metal,side*2.94,y,z,.22,.18,2.85);
+          box(craft,m.dark,side*2.93,y,z,.35,.42,.31);
         }
-        artBox(.09,.25,.6,M.orange,side*1.4,1.5,1.55,car,.015);
+        box(craft,m.panel,side*1.87,2.04,z,1.88,.38,1.87,.14);
+        for(let j=0;j<4;j++) box(craft,m.gun,side*1.87,2.24,z-.62+j*.38,1.51,.08,.19);
+        tube(craft,m.bone,side*.51,2.23,z,.44,.44,2.65,12).rotation.x=Math.PI/2;
       }
-      for(var end=-1;end<=1;end+=2){
-        artBox(2.6,1.28,.12,M.light,0,1.73,end*2.43,car,.035);
-        artBox(2.7,.12,.16,M.metal,0,2.41,end*2.43,car,.03);
-        artBox(1.6,.14,.15,M.orange,0,1.65,end*2.52,car,.02);
+      for(let i=0;i<2;i++) {
+        const x=side*(1.54+3.23*i);
+        for(let j=0;j<5;j++) ring(craft,m.metal,x,0,-24.25+.93*j,1.58,.081,24).rotation.x=0;
+        for(const y of [-1.62,1.62]) {
+          box(craft,m.dark,x,y,-21.9,1.05,.31,3.5,.11);
+          box(craft,m.orange,x,y*1.08,-22.94,.85,.14,.69);
+          box(craft,m.blue,x,y*1.06,-20.92,.64,.14,.21);
+        }
       }
-      var chunks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),M.rock2,96),transform=new THREE.Object3D();
-      for(var piece=0;piece<96;piece++){
-        var chunkX=(hash3(piece,index,1)-.5)*1.9,chunkZ=(hash3(piece,8,index)-.5)*4.2;
-        transform.position.set(chunkX,1.65+.25*(1-Math.abs(chunkX)) +hash3(piece,2,index)*.2,chunkZ);
-        transform.rotation.set(piece*.72,piece*.33,piece*.19);
-        transform.scale.set(.16+hash3(piece,4,index)*.11,.16+hash3(piece,7,index)*.12,.2);
-        transform.updateMatrix();chunks.setMatrixAt(piece,transform.matrix);
-        chunks.setColorAt(piece,new THREE.Color().setHSL(.08,.06+(piece%13===0?.25:0),.34+hash3(piece,5,index)*.24));
+      // The long radiator spars support two independently hinged solar wings.
+      const wing=joint(craft,side*3.18,.27,-12.68);
+      beam(wing,m.gun,[0,0,0],[side*11.4,0,0],.24);
+      tube(wing,m.bronze,0,0,0,.53,.53,1.58,12).rotation.z=Math.PI/2;
+      for(let i=0;i<3;i++) for(const axis of [-1,1]) {
+        const x=side*(2.77+i*3.49), z=axis*2.78;
+        box(wing,m.metal,x,0,z,3.39,.1,5.33);
+        box(wing,m.solar,x,0,z,3.25,.136,5.14);
+        for(const rib of [-1,0,1]) box(wing,m.silver,x+rib*1.61,.066,z,.047,.054,5.24);
+        beam(wing,m.gun,[x,-.16,0],[x,-.11,z*1.93],.064);
       }
-      chunks.castShadow=true;car.add(chunks);ecology.ore.push(chunks);
+      box(wing,side<0?m.red:m.mint,side*11.49,0,0,.24,.17,.3);
+      seal(wing);
+      updates.push(t=>{wing.rotation.x=-.6+Math.sin(.09*t)*.28;});
+      for(const y of [-1,1]) {
+        beam(craft,m.gun,[side*2.87,y*1.61,-18],[side*4.82,y*1.23,-21.42],.21);
+        beam(craft,m.metal,[side*2.67,y*1.66,-19.2],[side*3.67,y*1.48,-21.12],.12);
+      }
     }
-    mergeArt(car);
+    antenna(craft,0,2.36,-7.31,.54);
+    const mast=truss(craft,0,-18.38,4.74,.62,6,m.silver);
+    mast.position.y=1.3;
+    beacon(craft,0,6.18,-18.38,.9);
+    for(const z of [-3.9,-17.8]) {
+      tube(craft,m.gun,0,-2.08,z,1.29,1.29,.93,24);
+      tube(craft,m.metal,0,-2.63,z,1.01,1.12,.31,24);
+      ring(craft,m.blue,0,-2.81,z,.89,.034,24);
+    }
+    placard(craft,'KAIS  /  11',0,.39,6.431,2.27,.42);
+  }
+  return seal(craft);
+}
+
+function airTraffic() {
+  const vessels=[];
+  for(let i=0;i<3;i++) {
+    const ship=transport(scene,i===0);
+    ship.scale.setScalar([2.35,.84,1.05][i]);
+    vessels.push(ship);
+    actor(ship,i===0?'远航补给舰':'轨道接驳船','ORBIT  /  0'+(i+1),'分段式货舱沿中央桁架排列，两侧姿态喷口负责航向修正。',0,i===0?127:40,
+      ()=>'相对高度 '+Math.floor(ship.position.y)+' m');
+    if(i===0) ship.userData.actor.focus=V(0,0,-9.4);
+  }
+  const docks=[[-99,23],[32,22]];
+  docks.forEach(([x,z],i) => {
+    const pad=group(scene,x,0,z);
+    runway(pad,10.5,i?'B':'A');
+    seal(pad);
+    site(pad,'转运坪 '+(i?'B':'A'),'HOP  /  0'+(i+1),'货艇在东西两处起降坪间接力，起降时使用垂直喷口。',2,38,()=>jump.dispatch());
   });
-}
-
-function makeOrbitalShip(){
-  var group=new THREE.Group();
-  artBox(3.5,2.5,17,M.dark,0,0,0,group,.5);
-  artBox(2.9,1.4,15,M.light,0,1.1,-.5,group,.35);
-  var nose=mk(new THREE.ConeGeometry(2.1,5,4),M.white,0,.3,-10,group);nose.rotation.x=-Math.PI/2;nose.rotation.z=Math.PI/4;
-  artBox(2,.45,2,M.gCold,0,1.65,-6.8,group,.12);
-  for(var side=-1;side<=1;side+=2){
-    artBox(1.7,1.8,11,M.white,side*3,0,2,group,.3);
-    for(var rib=0;rib<6;rib++)artBox(1.85,.12,.22,M.dark,side*3,1, -2.5+rib*1.7,group,.03);
-    artBox(5,.24,5.5,M.dark,side*4.8,-.2,2,group,.1);
-    artBox(3.4,.07,4.7,M.solar,side*5.7,-.02,2,group,.03);
-    for(var brace=0;brace<4;brace++)artBeam(new THREE.Vector3(side*1.4,0,-4+brace*3),new THREE.Vector3(side*3,0,-3+brace*3),.1,M.metal,group);
-    mk(cylG(.8,1,1.4,24),M.metal,side*3,0,8.1,group).rotation.x=Math.PI/2;
-    mk(cylG(.64,.64,.1,24),M.gCyan,side*3,0,8.85,group).rotation.x=Math.PI/2;
-    artBox(.12,.16,5,M.gWarm,side*3.88,.2,1,group,.02);
-  }
-  for(var panel=0;panel<5;panel++)artBox(2.6,.12,1.4,M.white,0,1.87,-3+panel*2,group,.06);
-  mergeArt(group);
-  var engine=new THREE.Group();group.add(engine);
-  for(var side=-1;side<=1;side+=2){
-    var plume=mk(new THREE.ConeGeometry(.65,4,20),new THREE.MeshBasicMaterial({color:0x6bcfff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}),side*3,0,10.8,engine);plume.rotation.x=Math.PI/2;
-  }
-  scene.add(group);return {group:group,engine:engine};
-}
-
-function buildEcology(){
-  refineFreightTrain();buildExpansion();
-  bind('bFreight',function(){followObj=train.cars[1];flyTo(camYaw,.5,22,followObj.position.clone(),1.1);document.getElementById('sceneSettings').open=false;});
-  bind('bExpansion',function(){followObj=null;flyTo(.9,.5,68,new THREE.Vector3(66,BASE_Y+3,0),1.4);document.getElementById('sceneSettings').open=false;});
-  bind('bEcology',function(){ecology.enabled=!ecology.enabled;document.getElementById('bEcology').classList.toggle('on',ecology.enabled);document.getElementById('bEcology').setAttribute('aria-pressed',String(ecology.enabled));toast(ecology.enabled?'基地调度恢复 · 运输与发射自动循环':'自动调度已关闭 · 当前任务完成后待命');});
-  for(var index=0;index<2;index++){
-    var ship=makeOrbitalShip();ship.index=index;ship.group.scale.setScalar(index===0?.65:.5);ecology.ships.push(ship);
-    ship.group.userData.ent={obj:ship.group,poiLike:{name:index===0?'远航补给舰「白鹭」':'轨道巡逻舰「游隼」',en:'ORBITAL TRAFFIC',desc:'分段货舱、散热翼、姿态喷口与主推进器构成完整船体。基地持续接收轨道物资，巡逻舰沿外侧航线运行。'}};hitMeshes.push(ship.group);
-  }
-  var station=new THREE.Group();station.position.set(-130,55,-230);station.scale.setScalar(.85);scene.add(station);
-  mk(cylG(2.6,2.6,15,24),M.light,0,0,0,station).rotation.z=Math.PI/2;
-  for(var ring=-1;ring<=1;ring++)mk(new THREE.TorusGeometry(5.4,.48,12,48),M.white,ring*4,0,0,station).rotation.y=Math.PI/2;
-  for(var angle=0;angle<6;angle++){
-    var rad=angle*TAU/6;
-    artBeam(new THREE.Vector3(-5,Math.cos(rad)*5.4,Math.sin(rad)*5.4),new THREE.Vector3(5,Math.cos(rad)*5.4,Math.sin(rad)*5.4),.11,M.metal,station);
-  }
-  for(var side=-1;side<=1;side+=2){
-    artBox(1,18,.65,M.dark,side*9,0,0,station,.15);
-    for(var array=-1;array<=1;array+=2)artBox(6.7,7,.15,M.solar,side*12,array*4.3,0,station,.04);
-    artBox(.16,14,.2,M.gWarm,side*8.45,0,.5,station,.025);
-  }
-  mergeArt(station);ecology.station=station;
-  [[-67,-15],[62,38]].forEach(function(site,index){
-    var mount=new THREE.Group();mount.position.set(site[0],terrainH(site[0],site[1]),site[1]);scene.add(mount);
-    mk(cylG(3.4,4,.6,8),M.dark,0,.3,0,mount);
-    mk(cylG(2.1,2.6,1.2,16),M.white,0,1.1,0,mount);
-    mk(new THREE.TorusGeometry(2.1,.08,8,40),M.gCyan,0,1.75,0,mount).rotation.x=Math.PI/2;
-    var head=new THREE.Group();head.position.y=2;mount.add(head);
-    artBox(3,1.2,2.6,M.light,0,.4,0,head,.3);
-    for(var side=-1;side<=1;side+=2){
-      artBox(.5,.5,4.4,M.dark,side*.92,.75,-2.5,head,.09);
-      for(var collar=0;collar<4;collar++)artBox(.63,.63,.14,M.metal,side*.92,.75,-1.3-collar*.8,head,.03);
-      artBox(.36,.18,.07,M.gCold,side*.92,.75,-4.74,head,.03);
+  const hopper=transport(scene);
+  const freightShip=transport(scene);
+  function liftJets(unit) {
+    const nozzles=[];
+    for(const x of [-3.42,3.42]) for(const z of [-2.67,.48]) {
+      tube(unit,mats.gun,x,-.62,z,.46,.65,.95,16);
+      const jet=plume(unit,x,-1.07,z,.48,3.88);
+      jet.userData.lift=true;
+      nozzles.push(jet);
     }
-    artBox(1.4,.75,.55,M.dark,0,1.25,-.6,head,.12);
-    mk(sphG(.24,16,12),M.gCyan,0,1.3,-.93,head);
-    var radar=mk(new THREE.CircleGeometry(1.4,32),M.solar,0,2.9,.3,head);radar.rotation.x=-.3;
-    artBeam(new THREE.Vector3(0,1,0),new THREE.Vector3(0,3,.3),.09,M.metal,head);
-    mergeArt(head);ecology.radars.push(head);
-    mount.userData.ent={obj:mount,poiLike:{name:'外围警戒阵列 '+(index+1),en:'PERIMETER WATCH',desc:'相控阵雷达和双联防护装置持续扫描外围空域。点击可近看机械结构。'}};hitMeshes.push(mount);
-    groundLight(site[0],site[1],11,11,0x48afcd,scene);
+    return (height,throttle) => {
+      for(const child of unit.children) {
+        if(child.material?.isShaderMaterial && !child.userData.lift) child.visible=height>4;
+      }
+      for(const jet of nozzles) {
+        jet.visible=height>.025;
+        jet.scale.y=throttle;
+      }
+    };
+  }
+  const hover=liftJets(hopper), cargoHover=liftJets(freightShip);
+  const transfer={elapsed:0,flying:false,from:1,next:9};
+  const cargo={elapsed:0,flying:false,next:21};
+  function dispatch() {
+    if(transfer.flying) return notice('转运艇正在飞行');
+    transfer.elapsed=0;
+    transfer.flying=true;
+    announce('转运艇离港','HOP  /  '+(transfer.from?'B → A':'A → B'));
+  }
+  function dispatchCargo() {
+    if(cargo.flying) return notice('货船正在执行补给任务');
+    cargo.elapsed=0;
+    cargo.flying=true;
+    announce('货运空港放行','CARGO  /  09');
+  }
+  actor(hopper,'弧光转运艇','HOP  /  RELAY','艇身保持水平，升至建筑上空后再加速，抵达另一端时垂直下降。',0,31,()=>transfer.flying?'转场中':'停靠 '+(transfer.from?'B':'A'));
+  actor(freightShip,'短程货船','CARGO  /  SUPPLY','从北侧空港起飞，沿山口巡回，返回机库顶层停机坪。',0,36,()=>cargo.flying?'执行补给':'停靠空港');
+  const direction=V();
+  updates.push((t,dt)=>{
+    vessels.forEach((ship,i)=>{
+      const rate=[.020,-.045,.031][i];
+      const a=t*rate+[.055,1.41,-1.57][i];
+      const distance=[464,338,516][i];
+      ship.position.set(Math.sin(a)*distance, [134,81,146][i]+Math.sin(a*2)*8, -Math.cos(a)*distance);
+      direction.set(Math.cos(a)*distance,Math.cos(2*a)*16,Math.sin(a)*distance).multiplyScalar(Math.sign(rate)).normalize();
+      ship.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),-.27,'YXZ');
+    });
+    if(!transfer.flying && state.automatic && t>=transfer.next) dispatch();
+    if(!cargo.flying && state.automatic && t>=cargo.next) dispatchCargo();
+    if(transfer.flying) transfer.elapsed+=dt;
+    const s=transfer.elapsed;
+    const h=32*(smooth(0,5.5,s)-smooth(13.5,19,s));
+    const fraction=smooth(3.6,15.4,s);
+    const a=docks[transfer.from], b=docks[1-transfer.from];
+    hopper.position.set(lerp(a[0],b[0],fraction),3.13+h,lerp(a[1],b[1],fraction)+Math.sin(Math.PI*fraction)*18);
+    const turn=smooth(.4,4.7,s)*(1-smooth(14.4,18.7,s));
+    hopper.rotation.y=(transfer.from?-1:1)*(Math.PI/2-.34*Math.cos(Math.PI*fraction))*turn;
+    hopper.rotation.x=-.08*Math.sin(TAU*fraction);
+    hover(h,1.12-.72*smooth(3,26,h));
+    if(h>.02 && h<7.6 && dt>0 && state.dust) {
+      eject(hopper.position.x,.92,hopper.position.z,Math.ceil(dt*66),3,9.2,1.06);
+    }
+    if(s>=19) {
+      transfer.flying=false;
+      transfer.elapsed=0;
+      transfer.from=1-transfer.from;
+      transfer.next=t+17;
+    }
+    if(cargo.flying) cargo.elapsed+=dt;
+    const u=smooth(0,32,cargo.elapsed);
+    const arc=Math.sin(Math.PI*u);
+    freightShip.position.set(cargoPort.x+Math.sin(TAU*u)*65,13.34+arc*54,cargoPort.z-arc*94);
+    const tangent=Math.atan2(130*Math.cos(TAU*u),-94*Math.cos(Math.PI*u));
+    const align=smooth(0,.06,u)*(1-smooth(.94,1,u));
+    freightShip.rotation.y=lerp(Math.PI*.54,tangent,align);
+    cargoHover(arc*54,1.12-.72*smooth(3,26,arc*54));
+    if(cargo.elapsed>=32) {
+      cargo.elapsed=0;
+      cargo.flying=false;
+      cargo.next=t+34;
+    }
   });
-  var gantry=new THREE.Group();scene.add(gantry);
-  for(var side=-1;side<=1;side+=2)artBox(.35,8,.4,M.metal,side*3,RAIL_Y+4,62,gantry,.04);
-  artBox(6.8,.6,1.2,M.dark,0,RAIL_Y+8,62,gantry,.12);
-  for(var light=0;light<4;light++)artBox(.7,.12,.4,M.gWarm,-2.1+light*1.4,RAIL_Y+7.64,62,gantry,.03);
-  mergeArt(gantry);ecology.ready=true;
-}
-
-function updateEcology(dt){
-  if(!ecology.ready)return;
-  ecology.ships.forEach(function(ship,index){
-    var phase=simT*(index===0?.065:-.047)+Math.PI*1.25+index*.65;
-    var radius=260+index*60,direction=index===0?1:-1;
-    ship.group.position.set(Math.cos(phase)*radius,48+index*22+Math.sin(phase)*10,Math.sin(phase)*radius*.9);
-    var velocity=new THREE.Vector3(-Math.sin(phase)*radius*direction,Math.cos(phase)*10*direction,Math.cos(phase)*radius*.9*direction).normalize();
-    ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,-1),velocity);
-    ship.engine.scale.z=1+Math.sin(simT*7)*.08;
-  });
-  ecology.station.rotation.y=.3+Math.sin(simT*.025)*.15;ecology.station.rotation.z=.12;
-  ecology.radars.forEach(function(head,index){head.rotation.y=simT*.19+index*Math.PI;});
-  ecology.ore.forEach(function(ore,index){ore.position.y=trainState.mode==='stop'?-.12*Math.sin((4-trainState.t)*Math.PI/4):Math.sin(simT*8+index)*.015;});
-  if(ecology.cargo&&ecology.cargo.active){
-    var cargo=ecology.cargo;cargo.time=Math.min(1,cargo.time+dt/24);
-    var lift=Math.sin(cargo.time*Math.PI);
-    cargo.craft.group.position.set(-52+lift*9,BASE_Y+2+lift*18,50-lift*7);
-    cargo.craft.group.rotation.y=.3+cargo.time*TAU;
-    cargo.craft.engine.visible=true;
-    if(cargo.time>=1){cargo.active=false;cargo.craft.engine.visible=false;}
-  }
-  if(!ecology.enabled)return;
-  ecology.hopperTimer-=dt;ecology.meteorTimer-=dt;ecology.cargoTimer-=dt;
-  if(rocket.state==='idle')ecology.launchTimer-=dt;
-  if(ecology.cargoTimer<=0&&ecology.cargo&&!ecology.cargo.active){ecology.cargo.active=true;ecology.cargo.time=0;ecology.cargoTimer=65;}
-  if(ecology.launchTimer<=0&&rocket.state==='idle'&&hopper.state==='idle'){doLaunch();ecology.launchTimer=8;}
-  if(ecology.hopperTimer<=0&&hopper.state==='idle'&&rocket.state==='idle'&&ecology.launchTimer>7){callHopper();ecology.hopperTimer=26;}
-  if(ecology.meteorTimer<=0){showerUntil=simT+3;ecology.meteorTimer=48;}
-}
-
-function buildExpansion(){
-  var group=new THREE.Group();scene.add(group);
-  function platform(x,z,width,depth){
-    artBox(width,.65,depth,M.dark,x,BASE_Y-.35,z,group,.2);
-    for(var side=-1;side<=1;side+=2)for(var end=-1;end<=1;end+=2){
-      var px=x+side*(width/2-1),pz=z+end*(depth/2-1),bottom=terrainH(px,pz)-.4;
-      artBox(.75,Math.max(.3,BASE_Y-bottom),.75,M.metal,px,(BASE_Y+bottom)/2,pz,group,.05);
-    }
-    for(var side=-1;side<=1;side+=2)artBox(.1,.08,depth-.8,M.gWarm,x+side*(width/2-.3),BASE_Y+.04,z,group,.02);
-  }
-  function module(x,z,width,depth,title,medical){
-    platform(x,z,width+3,depth+3);
-    artBox(width,5.6,depth,M.white,x,BASE_Y+2.8,z,group,.45);
-    artBox(width+.3,.45,depth+.3,M.dark,x,BASE_Y+5.7,z,group,.12);
-    artBox(width-.6,.3,depth-1,M.solar,x,BASE_Y+6.05,z,group,.06);
-    for(var side=-1;side<=1;side+=2){
-      for(var rib=0;rib<5;rib++)artBox(.2,.23,depth+.4,M.metal,x-width*.4+rib*width*.2,BASE_Y+6.18,z,group,.035);
-      artBeam(new THREE.Vector3(x+side*(width/2+.3),BASE_Y+1,z-depth*.4),new THREE.Vector3(x+side*(width/2+.3),BASE_Y+1,z+depth*.4),.11,M.orange,group);
-      artBox(.2,4.4,.7,M.dark,x+side*(width/2+.15),BASE_Y+2.7,z-depth*.2,group,.04);
-      for(var rung=0;rung<9;rung++)artBox(.28,.06,.65,M.metal,x+side*(width/2+.3),BASE_Y+.8+rung*.44,z-depth*.2,group,.015);
-    }
-    for(var bay=0;bay<4;bay++){
-      var px=x-width*.36+bay*width*.24;
-      artBox(width*.18,1.3,.16,M.dark,px,BASE_Y+3.1,z+depth/2+.04,group,.07);
-      artBox(width*.155,.93,.06,medical?M.gCyan:M.gWarm,px,BASE_Y+3.1,z+depth/2+.14,group,.035);
-      artBox(.12,4.8,.22,M.metal,px-width*.11,BASE_Y+2.7,z+depth/2+.14,group,.025);
-    }
-    artBox(2.1,3,1,M.dark,x,BASE_Y+1.5,z+depth/2+.7,group,.15);
-    artBox(1.7,2.7,.12,M.mid,x,BASE_Y+1.5,z+depth/2+1.23,group,.1);
-    artBox(.08,2.3,.07,M.gCyan,x,BASE_Y+1.5,z+depth/2+1.31,group,.02);
-    mk(new THREE.PlaneGeometry(4.3,1.08),colonySign(title),x,BASE_Y+4.65,z+depth/2+.18,group);
-    for(var duct=0;duct<2;duct++){
-      artBox(1.3,.85,2,M.mid,x+(duct?1:-1)*(width/2-1.2),BASE_Y+6.45,z,group,.12);
-      for(var vent=0;vent<6;vent++)artBox(.9,.08,.07,M.dark,x+(duct?1:-1)*(width/2-1.2),BASE_Y+6.2+vent*.09,z+1.03,group,.015);
-    }
-    addPOI({id:'annex-'+title,name:medical?'医疗与生物实验舱':title==='SCIENCE / 02'?'月壤与材料实验室':'生活与轮班中心',en:title,hit:{x:x,y:BASE_Y+3,z:z,r:Math.max(width,depth)/2+1,h:7},pos:new THREE.Vector3(x,BASE_Y+7,z),desc:'独立加压舱、气闸入口、屋顶散热设备与备用电源构成完整功能模块，通过封闭廊道接入基地。'});
-  }
-  module(70,-18,10,9,'SCIENCE / 02',false);
-  module(70,-2,10,9,'MEDICAL / 01',true);
-  module(-12,-49,13,8,'HABITAT / 02',false);
-  pressureTunnel(new THREE.Vector3(70,BASE_Y+1.7,-13.5),new THREE.Vector3(70,BASE_Y+1.7,-6.5),1.35,group);
-  pressureTunnel(new THREE.Vector3(47,BASE_Y+1.6,-18),new THREE.Vector3(64,BASE_Y+1.6,-18),1.2,group);
-  pressureTunnel(new THREE.Vector3(-8,BASE_Y+1.7,-45),new THREE.Vector3(-3,BASE_Y+1.7,-37),1.25,group);
-  platform(69,18,13,13);
-  for(var tank=0;tank<3;tank++){
-    var tx=65+tank*3.5;
-    mk(cylG(1.4,1.4,5.2,24),M.light,tx,BASE_Y+3,17,group);
-    mk(sphG(1.4,20,12),M.white,tx,BASE_Y+5.6,17,group).scale.y=.45;
-    for(var collar=0;collar<3;collar++)mk(new THREE.TorusGeometry(1.43,.09,8,28),M.metal,tx,BASE_Y+1.1+collar*1.8,17,group).rotation.x=Math.PI/2;
-    artBeam(new THREE.Vector3(tx,BASE_Y+1,18.5),new THREE.Vector3(tx,BASE_Y+1,22),.14,M.orange,group);
-  }
-  artBox(10,2.2,2.5,M.dark,69,BASE_Y+1.1,22,group,.22);
-  artBeam(new THREE.Vector3(69,BASE_Y+.5,12),new THREE.Vector3(69,BASE_Y+.5,4),.19,M.orange,group);
-  for(var panel=0;panel<5;panel++)artBox(1.5,.65,.12,M.gCyan,65+panel*2,BASE_Y+1.5,23.3,group,.04);
-  addPOI({id:'water-recovery',name:'水循环与生命保障站',en:'WATER / ECLSS',hit:{x:69,y:BASE_Y+3,z:18,r:7,h:7},pos:new THREE.Vector3(69,BASE_Y+7,18),desc:'储水罐、净化设备与氧气管线组成生命保障回路。它连接生活、医疗和种植区域，维持基地长期运行。'});
-  platform(48,54,17,15);
-  artBox(15,6.2,11,M.mid,48,BASE_Y+3.1,53,group,.45);
-  artBox(15.5,.4,12,M.white,48,BASE_Y+6.4,53,group,.15);
-  artBox(11,4.9,.16,M.dark,48,BASE_Y+2.5,58.6,group,.08);
-  for(var frame=0;frame<7;frame++)artBox(.16,4.5,.13,M.metal,43+frame*1.65,BASE_Y+2.6,58.73,group,.02);
-  artBox(11,.14,.15,M.gWarm,48,BASE_Y+5.1,58.8,group,.02);
-  for(var crate=0;crate<6;crate++)artBox(1.5,.9,1.3,M.containers[crate%6],43+crate%3*2,BASE_Y+.5+Math.floor(crate/3),60,group,.08);
-  mk(new THREE.PlaneGeometry(5,1.25),colonySign('REPAIR / 04'),48,BASE_Y+5.75,58.77,group);
-  addPOI({id:'repair-annex',name:'重型维修与备件库',en:'MAINTENANCE / 04',hit:{x:48,y:BASE_Y+3,z:54,r:8,h:7},pos:new THREE.Vector3(48,BASE_Y+7,54),desc:'检修机库和备件仓储为无人机、运输车与采矿装备提供轮换维护。外侧堆放标准化备件箱。'});
-  platform(-52,50,17,17);
-  mk(cylG(7,7,.2,48),M.mid,-52,BASE_Y+.15,50,group);
-  mk(new THREE.TorusGeometry(6.5,.09,8,64),M.gCyan,-52,BASE_Y+.3,50,group).rotation.x=Math.PI/2;
-  var shuttle=makeOrbitalShip();shuttle.group.scale.setScalar(.42);shuttle.group.position.set(-52,BASE_Y+2,50);shuttle.group.rotation.y=.3;shuttle.engine.visible=false;
-  ecology.cargo={craft:shuttle,active:false,time:0};
-  for(var leg=-1;leg<=1;leg+=2)for(var end=-1;end<=1;end+=2)artBox(.4,1.1,.7,M.metal,-52+leg*1.4,BASE_Y+.6,50+end*2.3,group,.05);
-  groundLight(-52,50,18,18,0x69cbd9,group);
-  addPOI({id:'cargo-port',name:'轻型货运空港',en:'CARGO / DOCK 02',hit:{x:-52,y:BASE_Y+2,z:50,r:8,h:7},pos:new THREE.Vector3(-52,BASE_Y+6,50),desc:'停泊的短程货船、起落支架与引导环灯组成独立物流节点，为基地运送维护零件和日常补给。'});
-  mergeArt(group);
+  return {dispatch,dispatchCargo,hopper,freightShip,vessels};
 }
