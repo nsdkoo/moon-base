@@ -3844,17 +3844,24 @@ const detailQueue=[];
 let remainingDetails=0;
 async function fetchDetail(key,url) {
   const loader=new T.ImageLoader();
-  for(let attempt=0;attempt<2;attempt++) {
+  // A dropped HTTP/2 connection can interrupt several in-flight textures.
+  // Back off on the affected URLs and wait out an offline period before retrying.
+  let lastError;
+  for(const delay of [0,1500,5000,15000,30000]) {
+    if(delay) {
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      if(!navigator.onLine) await new Promise(resolve=>addEventListener('online',resolve,{once:true}));
+    }
     try {
       const image=await loader.loadAsync(url);
       if(image.decode) await image.decode();
       detailQueue.push({key,image});
       return;
     } catch(error) {
-      if(attempt===0) await new Promise(resolve=>setTimeout(resolve,1500));
-      else console.warn('保留预览纹理',key,error);
+      lastError=error;
     }
   }
+  console.warn('保留预览纹理',key,lastError);
 }
 
 // Replace pixels in place. The terrain shader, rocks, orrery and sky keep
