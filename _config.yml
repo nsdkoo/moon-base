@@ -1,0 +1,3 @@
+# pages.html publishes /index.html. The repository's standalone version is for file://.
+exclude:
+  - index.html

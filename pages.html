@@ -1,0 +1,3905 @@
+---
+layout: none
+permalink: /index.html
+---
+{% raw %}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0f">
+<title>静海基地 TRQ-1 · Tranquility Base</title>
+<link rel="icon" href="data:,">
+<link rel="preload" as="script" href="three.min.js?v=9274bbcec8d9">
+<link rel="preload" as="image" href="assets/preview/ridges-1.jpg?v=119fb37d3beb" crossorigin>
+<link rel="preload" as="image" href="assets/preview/ridges-0.jpg?v=444f972b48f1" crossorigin>
+<link rel="preload" as="image" href="assets/preview/height-2.webp?v=b68dd979e76c" crossorigin>
+<link rel="preload" as="image" href="assets/preview/height-1.webp?v=9a6d8e8b72d2" crossorigin>
+<link rel="preload" as="image" href="assets/preview/height-3.webp?v=85a1a2348848" crossorigin>
+<link rel="preload" as="image" href="assets/preview/height-0.webp?v=dc5e2d9a6e71" crossorigin>
+<link rel="preload" as="image" href="assets/preview/galaxy.webp?v=7a9f860ad881" crossorigin>
+<link rel="preload" as="image" href="assets/preview/earth.webp?v=3daa257e1b79" crossorigin>
+<link rel="preload" as="image" href="assets/preview/rockNormal.webp?v=d701690f7349" crossorigin>
+<link rel="preload" as="image" href="assets/preview/clouds.webp?v=a27c3933b5c5" crossorigin>
+<link rel="preload" as="image" href="assets/preview/rock.webp?v=cb56bf8deca9" crossorigin>
+<link rel="preload" as="image" href="assets/preview/soil.webp?v=13a9b38c893f" crossorigin>
+<link rel="preload" as="image" href="assets/preview/soilNormal.webp?v=3fd4643214d6" crossorigin>
+<link rel="preload" as="image" href="assets/preview/cities.webp?v=0806e42b614d" crossorigin>
+<style>
+:root{color-scheme:dark;--ink:#f0f3f5;--muted:#aab7c3;--accent:#eac290;--line:rgba(209,227,244,.16);--mono:'IBM Plex Mono',Consolas,monospace;--margin:clamp(22px,3.2vw,68px)}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#05080d;color:var(--ink);font:14px/1.55 'Inter','Microsoft YaHei UI','PingFang SC',sans-serif;user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:transparent;cursor:pointer;font-weight:500;transition:color .16s,background .16s;white-space:nowrap}
+button:hover{color:white;background:rgba(198,219,234,.13)}
+button:active{background:rgba(198,219,234,.21)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{color:var(--accent)}
+button:disabled{cursor:default;opacity:.78}
+button svg,.icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+[hidden]{display:none!important}
+#c{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+#c.drag{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#01040770,transparent 16%,transparent 74%,#0205097a);transition:opacity .25s}
+#hud button,#hud .panel{pointer-events:auto}
+body.clean #hud,body.clean #labels{opacity:0;visibility:hidden}
+header{position:absolute;top:calc(26px + env(safe-area-inset-top));left:var(--margin);right:var(--margin);display:flex;align-items:center;justify-content:space-between;text-shadow:0 1px 6px #05080d}
+.brand,.status,.brand-text,.actions,.dock,.control,.readout,.panel-top,.code,.view-info{display:flex;align-items:center}
+.brand{gap:15px}
+.mark{width:44px;height:44px;color:#f2e8dd;filter:drop-shadow(0 2px 5px #0006)}
+h1,h2,p{margin:0}
+h1{font-size:22px;font-weight:600;letter-spacing:.17em;line-height:1.3}
+.micro,.code,.clock,.readout{font:11px/1.5 var(--mono);letter-spacing:.13em;font-variant-numeric:tabular-nums}
+.micro{color:#b6c1cc;font-size:10px;letter-spacing:.2em}
+.brand-text{flex-direction:column;align-items:flex-start;gap:3px}
+.status{gap:19px}
+.readout{gap:9px;color:#d6e3e5;letter-spacing:.055em}
+.dot{width:6px;height:6px;background:#89e6bf;box-shadow:0 0 10px #6bdfaa9c;border-radius:50%}
+.clock{color:#f4f6fa;font-size:14px;letter-spacing:.06em}
+.icon-button{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%}
+.actions{gap:3px;margin-left:2px}
+.divider{display:block;width:1px;height:18px;background:#bdced555}
+#bar{position:absolute;bottom:calc(29px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center}
+.dock,.panel,.toast{background:rgba(10,16,22,.82);backdrop-filter:blur(23px) saturate(115%);border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff06,0 9px 36px #0004}
+.dock{padding:6px;gap:3px;border-radius:16px}
+.control{gap:9px;padding:0 15px;height:43px;border-radius:10px;color:#dce2e8;font-size:13px;letter-spacing:.035em;justify-content:center}
+.control svg{width:18px;height:18px}
+.control.active{background:#fafbff16}
+.control.compact{width:43px;padding:0}
+.control.launch{color:#201b16;background:linear-gradient(110deg,#edd3ae,#d9af7f);font-weight:600;min-width:91px}
+.control.launch:hover{background:#f3dbb8}
+#bLaunch:disabled{background:#d6b1851a;color:#f6c795;opacity:1}
+.dock .divider{margin:0 4px}
+.view-info{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:var(--margin);gap:13px;filter:drop-shadow(0 2px 5px #000)}
+.view-info:before{content:'';height:29px;width:2px;background:var(--accent)}
+#viewName{font-weight:500;font-size:14px;letter-spacing:.14em;margin-bottom:3px}
+#viewCode{letter-spacing:.14em;font-size:10px;color:#ccd5df}
+#event{position:absolute;right:var(--margin);bottom:calc(40px + env(safe-area-inset-bottom));text-shadow:0 2px 7px #000;text-align:right;font-size:12px;letter-spacing:.04em}
+#event b{font-weight:500;color:#f2d2ad}
+#event .micro{display:block;margin-top:4px;font-size:10px}
+.panel{position:absolute;border-radius:17px;background:#0a1119ec;padding:20px;color:#f2f5f7;max-height:calc(100dvh - 150px);overflow:auto;scrollbar-width:thin}
+.panel-top{justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel h2{font-size:17px;letter-spacing:.07em;font-weight:550}
+.panel p{font-size:13px;line-height:1.85;color:#bdc9d3}
+.panel-top .icon-button{width:28px;height:28px;color:#9daebb}
+#cameras,#sceneSettings{bottom:calc(100% + 12px);width:337px}
+#cameras{left:0}
+#sceneSettings{right:0;width:370px}
+.camera-list,.settings,.guide{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.camera-list button,.settings button,.guide div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:8px;color:#ced6df;text-align:left;font-size:13px}
+.settings button,.camera-list button{background:#b6d6fc08}
+.settings button:hover,.camera-list button:hover{background:#b6d6fc1c}
+.camera-list button.active,.settings button[aria-pressed=true]{color:var(--accent);background:#eeba7a12}
+.settings button[aria-pressed]:after{content:'';width:6px;height:6px;border-radius:50%;background:#43505e}
+.settings button[aria-pressed=true]:after{background:currentColor}
+kbd{font:12px var(--mono);color:var(--muted)}
+.slider{margin:8px 0 18px;display:flex;gap:16px;align-items:center;font-size:13px}
+input[type=range]{flex:1;accent-color:var(--accent);width:100px;cursor:pointer}
+#inspect{right:var(--margin);top:107px;width:303px}
+#insEn{color:var(--accent);margin:-7px 0 13px}
+#insStat{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font-size:12px;color:#a7d8d1}
+#toast{position:absolute;bottom:calc(105px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:9px;font-size:13px;padding:8px 16px;text-align:center;max-width:90vw}
+#help{top:50%;left:50%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:25px}
+.guide{margin:15px 0;gap:0 14px}
+.guide div{padding:10px 0;border-top:1px solid var(--line)}
+.guide kbd{color:var(--accent)}
+#labels{position:fixed;inset:0;pointer-events:none}
+.label{position:absolute;transform:translate(-50%,-100%);font-size:12px;letter-spacing:.04em;border-radius:5px;background:#080f17c9;border:1px solid #ccdde22b;padding:4px 9px;white-space:nowrap}
+.label:after{content:'';display:block;position:absolute;left:50%;top:100%;height:14px;border-left:1px solid #d5e2ea77}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 52% 95%,#111e2b,#05080d 66%);transition:opacity .48s}
+#loading h1{font-size:26px;margin:19px 0 7px}
+#loading .mark{width:65px;height:65px}
+#track{width:195px;height:2px;background:#ffffff24;margin:32px 0 14px}
+#pfill{background:var(--accent);width:5%;height:100%;transition:width .28s}
+#pstat{font-size:12px;color:#b6c2ca;letter-spacing:.09em;padding:0 28px;text-align:center}
+#restore{display:none;position:fixed;bottom:17px;right:17px;opacity:.18;text-shadow:0 1px 4px #000}
+body.clean #restore{display:grid}
+body.clean #restore:hover{opacity:1}
+@media(max-width:1110px){#event{display:none}}
+@media(max-width:910px){.view-info{bottom:calc(104px + env(safe-area-inset-bottom))}#toast{bottom:auto;top:104px}.status{gap:11px}}
+@media(max-width:640px){
+  :root{--margin:17px}header{top:calc(17px + env(safe-area-inset-top))}
+  .brand{gap:9px}.brand .mark{width:35px;height:35px}h1{font-size:18px}.brand .micro{font-size:8px;letter-spacing:.11em}
+  .readout,.status>.divider,#bHelp,#bFull{display:none}.status{gap:5px}.clock{font-size:12px}
+  #bar{bottom:calc(16px + env(safe-area-inset-bottom));gap:5px}
+  .dock{padding:4px;gap:0;border-radius:13px}.dock .divider{margin:0 2px}
+  .control,.control.compact{width:43px;height:42px;padding:0;gap:4px}
+  .control span{display:none}.control.launch{min-width:73px}.launch span{display:block}
+  .view-info{bottom:calc(86px + env(safe-area-inset-bottom))}
+  #sceneSettings,#cameras{width:min(370px,94vw);left:50%;transform:translateX(-50%);right:auto}
+  #inspect{top:77px;width:min(300px,88vw)}.panel{max-height:calc(100dvh - 162px);padding:16px}
+  .guide{grid-template-columns:1fr}#toast{top:79px;width:max-content}
+}
+@media(max-width:370px){.control,.control.compact{width:38px}.control.launch{min-width:58px}.launch svg{display:none}}
+@media(max-height:540px){header{top:12px}.view-info,#event{display:none}#bar{bottom:12px}.panel{max-height:calc(100dvh - 92px)}#inspect{top:12px}#toast{bottom:80px;top:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="emblem" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="17.7" fill="none" stroke="currentColor" stroke-width="1.55"/>
+  <path d="M7 27Q18 18 39 13Q32 8 24 8A16 16 0 0 0 7 27Z" fill="currentColor"/>
+  <path d="M3 35Q9 27 28 21T45 17Q47 19 32 26Q14 34 3 35Z" fill="none" stroke="currentColor" stroke-width="1.55"/>
+  <circle cx="39" cy="30" r="2.4" fill="#e6b579"/>
+</symbol></defs></svg>
+<canvas id="c" aria-label="静海基地交互式月面场景"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <header>
+    <div class="brand"><svg class="mark"><use href="#emblem"/></svg><div class="brand-text">
+      <h1>静海基地</h1><div class="micro">TRQ-1 · TRANQUILITY</div>
+    </div></div>
+    <div class="status">
+      <span class="readout"><i class="dot" id="signal"></i><span id="connection">基地在线</span></span>
+      <i class="divider"></i><span class="clock" id="clock">07:29</span>
+      <div class="actions">
+        <button class="icon-button" id="bHelp" title="操作指南 (H)" data-icon="help"></button>
+        <button class="icon-button" id="bClean" title="纯净画面 (F)" data-icon="clean"></button>
+        <button class="icon-button" id="bFull" title="全屏" data-icon="full"></button>
+      </div>
+    </div>
+  </header>
+  <aside id="inspect" class="panel" hidden>
+    <div class="panel-top"><h2 id="insName"></h2><button id="inspectX" class="icon-button" data-icon="close" title="关闭详情"></button></div>
+    <div id="insEn" class="micro"></div><p id="insDesc"></p><div id="insStat"></div>
+  </aside>
+  <div class="view-info"><div><div id="viewName">基地全景</div><div id="viewCode" class="micro">MARE TRANQUILLITATIS</div></div></div>
+  <div id="event"><b id="mission"></b><span id="telemetry" class="micro"></span></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <nav id="bar" aria-label="场景控制">
+    <div class="dock">
+      <button class="control" id="bCameras" data-icon="camera" title="切换机位 (0–9 / V / K / U / Y)" aria-expanded="false"><span>机位</span></button>
+      <button class="control" id="bTour" data-icon="tour" title="自动切换电影镜头 (C)"><span>巡游</span></button>
+      <button class="control" id="bNight" data-icon="moon" title="切换月昼与月夜"><span>月夜</span></button>
+      <i class="divider"></i>
+      <button class="control launch" id="bLaunch" data-icon="rocket" title="发射或跟踪飞船 (G)"><span>发射</span></button>
+    </div>
+    <div class="dock">
+      <button class="control compact" id="bPause" data-icon="pause" title="暂停模拟 (空格)"></button>
+      <button class="control compact" id="bSettings" data-icon="settings" title="场景设置" aria-expanded="false"></button>
+    </div>
+    <section class="panel" id="cameras" hidden>
+      <div class="panel-top"><h2>观察机位</h2><button class="icon-button" data-close data-icon="close" title="关闭机位"></button></div>
+      <div class="camera-list" id="cameraList"></div>
+    </section>
+    <section class="panel" id="sceneSettings" hidden>
+      <div class="panel-top"><h2>场景设置</h2><button class="icon-button" data-close data-icon="close" title="关闭设置"></button></div>
+      <label class="slider">月面时刻<input id="time" type="range" min="0" max="999" value="312"></label>
+      <div class="settings">
+        <button id="bSpeed">模拟速度 <span>1×</span></button><button data-flag="cycle" id="bCycle">昼夜循环</button>
+        <button data-flag="automatic" id="bEcology">自动调度飞船</button><button data-flag="orbit" id="bOrbit">环绕镜头</button>
+        <button data-flag="labels" id="bLabels">设施标签</button><button data-flag="lights" id="bLights">基地灯光</button>
+        <button data-flag="patrol" id="bPatrol">巡视车巡逻</button><button id="bHopper">运输转场</button>
+        <button data-flag="dust" id="bDust">轮迹扬尘</button><button data-flag="storm" id="bStorm">静电月尘</button>
+        <button data-flag="shadows" id="bShadows">实时阴影</button><button data-flag="high" id="bHigh" title="开启后锁定高分辨率，关闭后按帧率自动调整">高分辨率</button>
+        <button data-flag="sound" id="bSound">舱内音效</button><button id="bMeteor">流星雨</button>
+        <button data-flag="grow" id="bGrow">温室补光</button><button id="bCargo">调度货船</button>
+        <button id="bReset">视角复位</button><button id="bGuide">操作指南</button>
+      </div>
+    </section>
+  </nav>
+  <section id="help" class="panel" hidden>
+    <div class="panel-top"><h2>探索静海基地</h2><button id="helpClose" class="icon-button" data-icon="close" title="关闭指南"></button></div>
+    <p>点击建筑查看用途，点击机器人、列车或飞船进入跟拍。拖动画面即可接管镜头。巡游会在不同区域间自动切换。</p>
+    <div class="guide">
+      <div>环绕与缩放<kbd>拖动 / 双指捏合</kbd></div><div>平移<kbd>右键拖动</kbd></div>
+      <div>复位<kbd>双击 / R</kbd></div><div>切换机位<kbd>0–9 / V K U Y</kbd></div>
+      <div>电影巡游<kbd>C</kbd></div><div>纯净画面<kbd>F</kbd></div>
+      <div>继续或暂停<kbd>空格</kbd></div><div>模拟速度<kbd>S</kbd></div>
+      <div>发射与跟踪<kbd>G</kbd></div><div>呼叫运输艇<kbd>J</kbd></div>
+      <div>设施标签<kbd>B</kbd></div><div>工作照明<kbd>L</kbd></div>
+      <div>昼夜循环<kbd>T</kbd></div><div>关闭面板<kbd>Esc</kbd></div>
+    </div>
+    <p>点指挥环切换照明，点温室控制补光，点维修库调度巡视车。月面时刻、飞行时间和天体尺度经过艺术化处理。</p>
+  </section>
+</div>
+<button id="restore" class="icon-button" data-icon="clean" title="恢复界面 (F)"></button>
+<div id="loading"><svg class="mark"><use href="#emblem"/></svg><h1>静海基地</h1><div class="micro">TRQ-1 · TRANQUILITY</div><div id="track"><div id="pfill"></div></div><div id="pstat">载入月面影像</div></div>
+<script>
+window.__errors=[];
+addEventListener('error',event=>window.__errors.push(String(event.message || event)));
+addEventListener('unhandledrejection',event=>window.__errors.push(String(event.reason)));
+</script>
+<script src="three.min.js?v=9274bbcec8d9"></script>
+<script>// 静海基地 TRQ-1 · one world unit is one metre
+(function () {
+'use strict';
+
+if(!window.THREE) {
+  document.getElementById('pstat').textContent='渲染引擎加载失败 · 请刷新页面重试';
+  return;
+}
+const T = THREE;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+const TAU = Math.PI * 2;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const lerp = (a, b, t) => a + (b - a) * t;
+function smooth(a, b, x) {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+let seed = 19690720;
+function random(min = 0, max = 1) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return lerp(min, max, seed / 4294967296);
+}
+const color = hex => new T.Color(hex).convertSRGBToLinear();
+const byId = id => document.getElementById(id);
+const canvas = byId('c');
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, .26, 6900);
+const renderer = new T.WebGLRenderer({canvas, powerPreference: 'high-performance', alpha: false});
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.info.autoReset = false;
+const sun = new T.DirectionalLight(0xffe7c8, 2);
+const skyLight = new T.HemisphereLight(0xadcfff, 0x756f70, .22);
+const earthLight = new T.DirectionalLight(0x83bbff, .15);
+scene.add(sun, sun.target, skyLight, earthLight);
+sun.castShadow = true;
+const shadowSize = Math.min(renderer.capabilities.maxTextureSize, innerWidth < 700 ? 1536 : 3072);
+sun.shadow.mapSize.set(shadowSize, shadowSize);
+Object.assign(sun.shadow.camera, {left: -148, right: 148, top: 124, bottom: -124, near: 20, far: 530});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -.000085;
+sun.shadow.normalBias = .055;
+
+const state = {
+  time: 0, day: .27, sol: 1, speed: 1, paused: false, cycle: true, lights: true,
+  automatic: true, patrol: true, labels: false, dust: true, storm: false, grow: true,
+  shadows: true, orbit: false, tour: false, clean: false, sound: false, high: false
+};
+const assets = {};
+const mats = {};
+const emissives = [];
+const sites = [];
+const actors = [];
+const updates = [];
+const axisY = V(0, 1, 0);
+const cube = new T.BoxGeometry();
+const sphere = new T.SphereGeometry(1, 24, 14);
+const tubeShapes = new Map();
+const beamShape = new T.CylinderGeometry(1, 1, 1, 6);
+const beamsUp = V();
+let land, optics, flight, freight, life, region, jump, sound, backdrop;
+let frame = 0;
+let actualFps = 60;
+let lastEvent = '';
+let lastEventAt = -100;
+let automaticScale=1;
+let sampleDuration=0, sampleFrames=0;
+function sceneScale() {
+  const ratio=state.high ? clamp(devicePixelRatio,1.5,2) : Math.min(devicePixelRatio,1.35);
+  const pixelLimit=state.high ? 5100000 : 2800000;
+  const nativeScale=Math.min(ratio,Math.sqrt(pixelLimit/(innerWidth*innerHeight)));
+  return nativeScale*(state.high ? 1 : automaticScale);
+}
+
+// Measure sustained load. The wide gap between thresholds avoids resize oscillation.
+function balanceResolution(elapsed) {
+  if(state.high || state.paused || document.hidden || !elapsed || elapsed>.25) return;
+  sampleDuration+=elapsed;
+  sampleFrames++;
+  if(sampleDuration<2.4) return;
+  const rate=sampleFrames/sampleDuration;
+  sampleDuration=0;
+  sampleFrames=0;
+  let next=automaticScale;
+  if(rate<23) next=Math.max(.74,automaticScale*.86);
+  if(rate>42) next=Math.min(1,automaticScale+.08);
+  if(next!==automaticScale) {
+    automaticScale=next;
+    optics.resize();
+  }
+}
+
+function group(parent, x = 0, y = 0, z = 0) {
+  const obj = new T.Group();
+  obj.position.set(x, y, z);
+  parent.add(obj);
+  return obj;
+}
+function joint(parent, x, y, z) {
+  const obj = group(parent, x, y, z);
+  obj.userData.joint = true;
+  return obj;
+}
+function mesh(parent, shape, mat, x = 0, y = 0, z = 0) {
+  const obj = new T.Mesh(shape, mat);
+  obj.position.set(x, y, z);
+  obj.castShadow = obj.receiveShadow = !!mat.isMeshStandardMaterial && !mat.transparent;
+  parent.add(obj);
+  return obj;
+}
+function box(parent, mat, x, y, z, w, h, d, fillet = 0) {
+  if (!fillet) {
+    const obj = mesh(parent, cube, mat, x, y, z);
+    obj.scale.set(w, h, d);
+    return obj;
+  }
+  // Project the corners of a subdivided box onto a rounded inner shell.
+  const size = V(w, h, d);
+  const radius = Math.min(fillet, w * .49, h * .49, d * .49);
+  const limit = size.multiplyScalar(.5).addScalar(-radius);
+  const low = limit.clone().negate();
+  const shape = new T.BoxGeometry(w, h, d, 3, 3, 3);
+  const {position, normal} = shape.attributes;
+  const point = V(), center = V();
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i);
+    for (const key of ['x', 'y', 'z']) {
+      if (Math.abs(point[key]) < (limit[key] + radius) * .9) {
+        point[key] = Math.sign(point[key]) * limit[key];
+      }
+    }
+    center.copy(point).clamp(low, limit);
+    point.sub(center).normalize();
+    normal.setXYZ(i, point.x, point.y, point.z);
+    point.multiplyScalar(radius).add(center);
+    position.setXYZ(i, point.x, point.y, point.z);
+  }
+  return mesh(parent, shape, mat, x, y, z);
+}
+function tube(parent, mat, x, y, z, top, bottom, height, segments = 32) {
+  if (top === bottom) {
+    if (!tubeShapes.has(segments)) tubeShapes.set(segments, new T.CylinderGeometry(1, 1, 1, segments));
+    const obj = mesh(parent, tubeShapes.get(segments), mat, x, y, z);
+    obj.scale.set(top, height, top);
+    return obj;
+  }
+  return mesh(parent, new T.CylinderGeometry(top, bottom, height, segments), mat, x, y, z);
+}
+function ball(parent, mat, x, y, z, w, h = w, d = w) {
+  const obj = mesh(parent, sphere, mat, x, y, z);
+  obj.scale.set(w, h, d);
+  return obj;
+}
+function beam(parent, mat, from, to, radius = .1) {
+  const obj = mesh(parent, beamShape, mat);
+  obj.position.set((from[0]+to[0])/2, (from[1]+to[1])/2, (from[2]+to[2])/2);
+  beamsUp.set(to[0]-from[0], to[1]-from[1], to[2]-from[2]);
+  obj.scale.set(radius, beamsUp.length(), radius);
+  obj.quaternion.setFromUnitVectors(axisY, beamsUp.normalize());
+  return obj;
+}
+function ring(parent, mat, x, y, z, radius, thickness, segments = 64) {
+  const obj = mesh(parent, new T.TorusGeometry(radius, thickness, 6, segments), mat, x, y, z);
+  obj.rotation.x = Math.PI / 2;
+  return obj;
+}
+function radial(parent, count, radius, callback, offset = 0) {
+  for (let i = 0; i < count; i++) {
+    const a = offset + TAU * i / count;
+    const segment = group(parent, Math.sin(a) * radius, 0, Math.cos(a) * radius);
+    segment.rotation.y = a;
+    callback(segment, i, a);
+  }
+}
+
+// Batch static layers in local space. Hinges, axles and independent lights stay movable.
+function seal(root) {
+  root.updateWorldMatrix(true, true);
+  const inverse = root.matrixWorld.clone().invert();
+  const buckets = new Map();
+  function collect(node) {
+    for (const item of node.children) {
+      if (item.userData.joint || item.isInstancedMesh) continue;
+      if (item.isMesh && item.geometry.attributes.normal && !item.material.transparent) {
+        if (!buckets.has(item.material)) buckets.set(item.material, []);
+        buckets.get(item.material).push(item);
+      }
+      collect(item);
+    }
+  }
+  collect(root);
+  const point = V(), transform = new T.Matrix4(), normalMatrix = new T.Matrix3();
+  for (const [mat, pieces] of buckets) {
+    if (pieces.length < 2) continue;
+    let vertices = 0, elements = 0;
+    for (const {geometry} of pieces) {
+      vertices += geometry.attributes.position.count;
+      elements += geometry.index ? geometry.index.count : geometry.attributes.position.count;
+    }
+    const pos = new Float32Array(vertices * 3), norm = new Float32Array(vertices * 3);
+    const uv = new Float32Array(vertices * 2);
+    const indices = vertices > 65535 ? new Uint32Array(elements) : new Uint16Array(elements);
+    let start = 0, cursor = 0;
+    for (const part of pieces) {
+      const {attributes, index} = part.geometry;
+      transform.multiplyMatrices(inverse, part.matrixWorld);
+      normalMatrix.getNormalMatrix(transform);
+      for (let i = 0; i < attributes.position.count; i++) {
+        point.fromBufferAttribute(attributes.position, i).applyMatrix4(transform).toArray(pos, (start + i) * 3);
+        point.fromBufferAttribute(attributes.normal, i).applyNormalMatrix(normalMatrix).toArray(norm, (start + i) * 3);
+        if (attributes.uv) {
+          uv[2 * (start + i)] = attributes.uv.getX(i);
+          uv[2 * (start + i) + 1] = attributes.uv.getY(i);
+        }
+      }
+      const length = index ? index.count : attributes.position.count;
+      for (let i = 0; i < length; i++) indices[cursor++] = start + (index ? index.getX(i) : i);
+      start += attributes.position.count;
+      part.parent.remove(part);
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geometry.setAttribute('normal', new T.BufferAttribute(norm, 3));
+    geometry.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    geometry.setIndex(new T.BufferAttribute(indices, 1));
+    mesh(root, geometry, mat);
+  }
+  function prune(node) {
+    for (let i = node.children.length - 1; i >= 0; i--) {
+      const child = node.children[i];
+      if (child.userData.joint || !child.isGroup) continue;
+      prune(child);
+      if (!child.children.length) node.remove(child);
+    }
+  }
+  prune(root);
+  return root;
+}
+function paint(width, height, draw, srgb = true) {
+  const surface = document.createElement('canvas');
+  surface.width = width;
+  surface.height = height;
+  draw(surface.getContext('2d'), width, height);
+  const map = new T.CanvasTexture(surface);
+  if (srgb) map.encoding = T.sRGBEncoding;
+  map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return map;
+}
+function pbr(hex, metalness = .32, roughness = .53, options = {}) {
+  return new T.MeshStandardMaterial({color: color(hex), metalness, roughness, ...options});
+}
+function lit(hex, energy = 1, controlled = true) {
+  const tint = color(hex).multiplyScalar(energy);
+  const mat = new T.MeshBasicMaterial({color: tint});
+  if (controlled) emissives.push({mat, tint});
+  return mat;
+}
+function site(obj, label, code, description, height, distance, action, status) {
+  const data = {obj, label, code, description, height, distance, action, status};
+  obj.name = label;
+  obj.userData.site = data;
+  sites.push(data);
+  return data;
+}
+function actor(obj, label, code, description, height, distance, status) {
+  const data = {obj, label, code, description, height, distance, status, moving: true};
+  obj.name = label;
+  obj.userData.actor = data;
+  actors.push(data);
+  return data;
+}
+
+// Sky and relief are lit by the same moving sun as the launch apron.
+function buildSpace() {
+  const sky = group(scene);
+  const uniforms = {
+    sunlight: {value: V()}, daylight: {value: 1}, clock: {value: 0},
+    galaxy: {value: assets.galaxy}, dayMap: {value: assets.earth}, weather: {value: assets.clouds}, lights: {value: assets.cities}
+  };
+  const skyMaterial = new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, uniforms,
+    vertexShader: `
+      varying vec3 direction;
+      void main(){
+        direction=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 direction;
+      uniform vec3 sunlight;
+      uniform sampler2D galaxy;
+      uniform float daylight;
+      void main(){
+        vec3 dir=normalize(direction);
+        float d=length(dir-sunlight);
+        vec3 sky=vec3(.0017,.0039,.0073)*(.49+.35*daylight);
+        vec3 north=normalize(vec3(.47,.85,.083));
+        vec3 right=normalize(cross(vec3(0.,0.,-1.),north));
+        vec3 center=cross(north,right);
+        vec2 gal=vec2(atan(dot(dir,right),dot(dir,center))/6.2831853+.541,asin(clamp(dot(dir,north),-1.,1.))/3.1415926+.5);
+        vec3 stars=texture2D(galaxy,gal).rgb;
+        sky+=pow(stars,vec3(2.47))*vec3(.131,.165,.208)*(1.-daylight*.57);
+        sky+=vec3(.004,.007,.012)*exp(-abs(dir.y)*11.);
+        vec3 sun=vec3(1.,.84,.65)*(22.*(1.-smoothstep(.006,.008,d))
+          +.00037/(d*d+.00004)+.047*exp(-d*6.5));
+        gl_FragColor=vec4(sky+sun*daylight,1.);
+      }`
+  });
+  const vault = mesh(sky, new T.SphereGeometry(5500, 48, 24), skyMaterial);
+  // Fill only sky pixels after the opaque terrain and buildings have written depth.
+  vault.renderOrder = 20;
+  const positions = [], sizes = [], colors = [];
+  for (let i = 0; i < 16700; i++) {
+    const a = random(0, TAU);
+    const h = i < 11100 ? random(-.22, 1) : Math.sin(a + .93) * .31 + (random()+random()+random()-1.5)*.19;
+    const r = Math.sqrt(1 - h*h);
+    positions.push(r*Math.cos(a)*4980, h*4980, r*Math.sin(a)*4980);
+    const size = Math.pow(random(), 8);
+    const cold = random(.68, 1.22);
+    const energy = random(.03, .24) * (.35 + size * 4);
+    colors.push(energy/cold, energy, energy*cold*1.2);
+    sizes.push(random(.55, 1.28) + size * 1.48);
+  }
+  const stars = new T.BufferGeometry();
+  stars.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  stars.setAttribute('tint', new T.Float32BufferAttribute(colors, 3));
+  stars.setAttribute('size', new T.Float32BufferAttribute(sizes, 1));
+  const points = new T.Points(stars, new T.ShaderMaterial({
+    uniforms, blending: T.AdditiveBlending, transparent: true, depthWrite: false,
+    vertexShader: `
+      attribute float size; attribute vec3 tint;
+      varying vec3 light;
+      uniform float daylight;
+      void main(){
+        light=tint*(1.-.43*daylight);
+        gl_PointSize=size;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 light;
+      void main(){
+        float d=length(gl_PointCoord-.5);
+        gl_FragColor=vec4(light*(1.-smoothstep(0.,.52,d)),1.);
+      }`
+  }));
+  points.frustumCulled = false;
+  points.renderOrder = -5;
+  sky.add(points);
+
+  const earth = mesh(sky, new T.SphereGeometry(339, 112, 80), new T.ShaderMaterial({
+    uniforms,
+    vertexShader: `
+      varying vec2 tex;
+      varying vec3 N, eye;
+      void main(){
+        tex=uv;
+        N=mat3(modelMatrix)*normal;
+        eye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 tex;
+      varying vec3 N,eye;
+      uniform sampler2D dayMap,weather,lights;
+      uniform vec3 sunlight;
+      uniform float clock;
+      void main(){
+        vec3 n=normalize(N), v=normalize(eye);
+        vec3 l=normalize(sunlight+vec3(.24,.28,.58));
+        float facing=max(0.,dot(n,v)), cosine=dot(n,l);
+        float irradiance=smoothstep(-.13,.32,cosine);
+        vec3 land=texture2D(dayMap,tex).rgb;
+        float water=smoothstep(.025,.21,land.b-land.r);
+        vec3 blue=mix(vec3(.012,.062,.19),vec3(.031,.21,.40),land.g);
+        vec3 albedo=mix(pow(land,vec3(2.08))*.70,blue,water);
+        vec2 flow=vec2(clock*.00019,0.);
+        float cloud=texture2D(weather,tex+flow).r;
+        cloud+=.28*texture2D(weather,tex*2.72+flow*.7).r;
+        cloud+=.15*texture2D(weather,tex*4.11-flow*.52).r;
+        cloud=smoothstep(.012,.70,cloud);
+        float shadow=texture2D(weather,tex+flow-vec2(.0015,.001)).r;
+        vec3 surface=mix(albedo*(1.-shadow*.7),vec3(.87,.925,1.),cloud);
+        float reflection=pow(max(0.,dot(reflect(-l,n),v)),45.)*water*(1.-cloud);
+        vec3 day=(surface*(.25+1.59*sqrt(max(0.,cosine)))+reflection*.42)*irradiance;
+        float city=pow(max(0.,texture2D(lights,tex).r-.096),1.6);
+        vec3 night=(vec3(.002,.005,.014)+albedo*.016+city*vec3(1.25,.61,.18)*(1.-cloud*.67))*(1.-irradiance);
+        vec3 rim=vec3(.038,.27,.70)*pow(1.-facing,3.8)*(.17+1.84*irradiance);
+        rim+=vec3(.38,.78,1.)*pow(1.-facing,15.)*(.08+1.75*irradiance);
+        gl_FragColor=vec4(day+night+rim,1.);
+      }`
+  }));
+  earth.rotation.order = 'ZXY';
+  earth.rotation.z = -.23;
+  earth.rotation.x = .02;
+  const halo = mesh(sky, new T.SphereGeometry(359, 96, 64), new T.ShaderMaterial({
+    uniforms, side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
+    vertexShader: `
+      varying vec3 N,eye;
+      void main(){
+        N=normal;
+        eye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 sunlight;
+      varying vec3 N,eye;
+      void main(){
+        vec3 n=normalize(N);
+        float edge=abs(dot(n,normalize(eye)));
+        float scattering=pow(min(1.,edge/.333),8.);
+        float phase=smoothstep(-.35,.55,dot(n,sunlight));
+        gl_FragColor=vec4(vec3(.055,.31,.75)*scattering*(.07+.98*phase),1.);
+      }`
+  }));
+  return {sky, uniforms, earth, halo};
+}
+
+function updateLight() {
+  const angle = (state.day - .25) * TAU;
+  const altitude = Math.sin(angle);
+  const day = smooth(-.075, .105, altitude);
+  const direction = backdrop.uniforms.sunlight.value;
+  direction.set(.286*Math.cos(angle), altitude, -.958*Math.cos(angle)).normalize();
+  sun.position.copy(direction).multiplyScalar(288);
+  sun.intensity = day * (2.52 + Math.max(altitude, 0) * .26);
+  sun.color.copy(color(0xfff2df)).lerp(color(0xffc292), 1-smooth(0, .34, altitude));
+  skyLight.intensity = lerp(.053, .16, day);
+  earthLight.position.set(-160, 156, 110);
+  earthLight.intensity = .24;
+  earthLight.color.copy(color(0x76afff));
+  const {uniforms, sky, earth, halo} = backdrop;
+  uniforms.daylight.value = day;
+  uniforms.clock.value = state.time;
+  sky.position.copy(camera.position);
+  earth.position.copy(camera.aspect < .9 ? V(-.307,.221,-1) : V(-.495,.151,-1)).normalize().multiplyScalar(3830);
+  halo.position.copy(earth.position);
+  earth.rotation.y = -3.05 + state.time * .003;
+  for (const {mat, tint} of emissives) {
+    mat.color.copy(tint).multiplyScalar(state.lights ? 1 - .28*day : .026);
+  }
+  land.uniforms.workLight.value = state.lights ? 1 - .77*day : 0;
+  land.uniforms.morning.value = smooth(0,.24,altitude) * smooth(.73,.43,altitude) * smooth(.55,.46,state.day);
+  return day;
+}
+
+// A nested grid preserves the foreground's resolution without a seam at the crater rim.
+function buildTerrain() {
+  const image = assets.height.image;
+  const temp = document.createElement('canvas');
+  temp.width = image.width;
+  temp.height = image.height;
+  const context = temp.getContext('2d');
+  context.drawImage(image, 0, 0);
+  const data = context.getImageData(0, 0, image.width, image.height).data;
+  function read(x, z) {
+    const offset = (z * image.width + x) * 4;
+    return (data[offset] * 256 + data[offset + 1]) / 96 - 64;
+  }
+  function elevation(x, z) {
+    const dist = Math.hypot(x, z);
+    if (dist < 115) return 0;
+    const u = clamp((x / 3600 + .5) * image.width - .5, 0, image.width - 1.01);
+    const v = clamp((z / 3600 + .5) * image.height - .5, 0, image.height - 1.01);
+    const i = Math.floor(u), j = Math.floor(v);
+    const h = lerp(lerp(read(i,j),read(i+1,j),u-i), lerp(read(i,j+1),read(i+1,j+1),u-i),v-j);
+    return smooth(115,146,dist) * h;
+  }
+  const steps = 370;
+  const geo = new T.PlaneGeometry(1, 1, steps, steps);
+  geo.rotateX(-Math.PI/2);
+  const pos = geo.attributes.position;
+  function spread(x) {
+    const s = Math.abs(x)*2;
+    return Math.sign(x) * (340*s + 1460*Math.pow(s, 3.6));
+  }
+  for (let i = 0; i < pos.count; i++) {
+    const x = spread(pos.getX(i)), z = spread(pos.getZ(i));
+    pos.setXYZ(i, x, elevation(x,z), z);
+  }
+  geo.computeVertexNormals();
+  const imprint = paint(1536, 1536, (ctx, w, h) => {
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(0,0,w,h);
+  }, false);
+  const uniforms = {
+    soil: {value: assets.soil}, basalt: {value: assets.rock},
+    sandNormal: {value: assets.soilNormal}, rockNormal: {value: assets.rockNormal},
+    contours: {value: assets.ridges}, imprint: {value: imprint},
+    workLight: {value: 0}, morning: {value: 1},
+    rovers: {value: Array.from({length:4},()=>new T.Vector4())}
+  };
+  const material = pbr(0xffffff, .015, .92);
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms,uniforms);
+    shader.vertexShader = 'varying vec3 terrainPoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint = position;');
+    shader.fragmentShader = `
+      varying vec3 terrainPoint;
+      uniform sampler2D soil, basalt, sandNormal, rockNormal, contours, imprint;
+      uniform float workLight, morning;
+      uniform vec4 rovers[4];
+    ` + shader.fragmentShader
+      .replace('#include <map_fragment>', `
+        vec2 p=terrainPoint.xz;
+        float range=length(p);
+        vec2 atlas=p*vec2(1.,-1.)/3600.+.5;
+        vec3 hill=texture2D(contours,atlas).rgb;
+        vec3 shade=texture2D(imprint,p*vec2(1.,-1.)/350.+.5).rgb;
+        vec2 grit=p*vec2(1.,-1.)*.063;
+        vec2 crag=p*vec2(1.,-1.)*.016+hill.xy*.056;
+        float farRange=smoothstep(128.,380.,range);
+        float blend=min(.94,.10+smoothstep(70.,260.,range)*.52+length(hill.xy-.5));
+        float gravel=texture2D(soil,grit).r;
+        float rock=texture2D(basalt,crag).r;
+        float macroNoise=texture2D(soil,crag*.46).r;
+        float dust=mix(gravel,rock,blend)*.78+macroNoise*.22;
+        float ao=mix(1.,hill.b,mix(.48,1.,morning))*shade.r;
+        diffuseColor.rgb=mix(vec3(.50,.505,.526),vec3(.43,.46,.51),farRange)
+          *pow(vec3(max(.08,dust*.98)),vec3(1.54))*ao;
+        totalEmissiveRadiance+=workLight*(shade.g*vec3(.77,.33,.085)+shade.b*vec3(.19,.43,.63))*dust;
+        // Project the lit road and the shadow of each chassis into the local wheel frame.
+        if(range<131.) {
+          for(int i=0;i<4;i++) {
+            vec4 rover=rovers[i];
+            vec2 delta=p-rover.xy;
+            float forward=dot(delta,rover.zw);
+            float lateral=abs(dot(delta,vec2(rover.w,-rover.z)));
+            float under=1.-smoothstep(.45,1.32,length(vec2(forward*.24,lateral*.42)));
+            diffuseColor.rgb*=1.-under*.75;
+            float litLane=smoothstep(3.68,6.73,forward)*(1.-smoothstep(7.,21.,forward));
+            float spread=max(1.,forward*.25);
+            float beam=1.-smoothstep(.18,1.16,abs(lateral-1.34)/spread);
+            totalEmissiveRadiance+=vec3(.83,.83,.74)*dust*workLight*litLane*beam*.56;
+          }
+        }
+      `)
+      .replace('#include <normal_fragment_maps>', `
+        vec2 a=texture2D(sandNormal,grit).rg*2.-1.;
+        vec2 b=texture2D(rockNormal,crag).rg*2.-1.;
+        vec2 slopes=(hill.xy*2.-1.)*smoothstep(120.,175.,range);
+        vec3 up=vec3(slopes.x,sqrt(max(.015,1.-dot(slopes,slopes))),slopes.y);
+        vec2 detail=mix(a*.75,b*.69,blend);
+        up.xz+=detail*vec2(1.,-1.);
+        normal=normalize(mat3(viewMatrix)*normalize(up));
+      `)
+      .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
+        outgoingLight=mix(outgoingLight,vec3(.041,.054,.078),smoothstep(220.,1600.,range)*.69);
+        gl_FragColor = vec4( outgoingLight, diffuseColor.a );
+      `);
+  };
+  const surface = mesh(scene, geo, material);
+  surface.castShadow = false;
+  const ctx = imprint.image.getContext('2d');
+  ctx.translate(768,768);
+  ctx.scale(1536/350,1536/350);
+  function stamp(x,z,rx,rz,type = 'ao',amount = .84,angle = 0) {
+    ctx.save();
+    ctx.translate(x,z);
+    ctx.rotate(angle);
+    ctx.scale(rx,rz);
+    const gradient = ctx.createRadialGradient(0,0,0,0,0,1);
+    const rgb = {ao:'0,0,0',warm:'0,255,0',cool:'0,0,255'}[type];
+    gradient.addColorStop(0, 'rgba('+rgb+','+amount+')');
+    gradient.addColorStop(type === 'ao' ? .62 : .28, 'rgba('+rgb+','+amount*.53+')');
+    gradient.addColorStop(1, 'rgba('+rgb+',0)');
+    ctx.globalCompositeOperation = type === 'ao' ? 'source-over' : 'lighter';
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+    imprint.needsUpdate = true;
+  }
+  const gravel = pbr(0x868384,.04,.93, {map:assets.rock, normalMap:assets.rockNormal});
+  const dummy = new T.Object3D();
+  const pebbles=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),gravel,3800);
+  pebbles.receiveShadow=true;
+  pebbles.count=0;
+  for (let n=0;n<5;n++) {
+    const shape = new T.DodecahedronGeometry(1, n%2);
+    const points = shape.attributes.position;
+    for (let i=0;i<points.count;i++) {
+      const x=points.getX(i), y=points.getY(i), z=points.getZ(i);
+      const radius=1+.19*Math.sin(3*x+7*y+n)*Math.cos(z*5-n);
+      points.setXYZ(i,(x+.19*y)*radius,y*radius,z*radius);
+    }
+    shape.computeVertexNormals();
+    const stones = new T.InstancedMesh(shape,gravel,760);
+    stones.receiveShadow = true;
+    stones.castShadow = n < 3;
+    stones.count=0;
+    for (let i=0;i<760;i++) {
+      const a=random(0,TAU), distance=random(93,345);
+      const x=Math.sin(a)*distance, z=Math.cos(a)*distance;
+      const r=.06 + (distance < 124 ? .65 : 2.9)*Math.pow(random(),5);
+      dummy.position.set(x, elevation(x,z)+r*.09,z);
+      dummy.rotation.set(random(-.35,.35), random(0,TAU), random(-.45,.45));
+      dummy.scale.set(r*random(.85,1.65), r*random(.38,.89), r);
+      dummy.updateMatrix();
+      const batch=r<.45 ? pebbles : stones;
+      batch.setMatrixAt(batch.count++,dummy.matrix);
+      if (distance<154 && r>.15) stamp(x,z,2*r,1.72*r);
+    }
+    scene.add(stones);
+  }
+  scene.add(pebbles);
+  return {surface, elevation, stamp, ctx, uniforms};
+}
+
+// Linear scene colour, depth-aware contact shading and a three-scale highlight pyramid.
+function createOptics() {
+  const hdr = renderer.capabilities.isWebGL2 && renderer.extensions.has('EXT_color_buffer_float');
+  const depth = renderer.capabilities.isWebGL2 || renderer.extensions.has('WEBGL_depth_texture');
+  function target(withDepth = false) {
+    const Target = withDepth && renderer.capabilities.isWebGL2 ? T.WebGLMultisampleRenderTarget : T.WebGLRenderTarget;
+    const out = new Target(1, 1, {
+      type: hdr ? T.HalfFloatType : T.UnsignedByteType, depthBuffer: withDepth,
+      minFilter: T.LinearFilter, magFilter: T.LinearFilter
+    });
+    if (out.isWebGLMultisampleRenderTarget) out.samples = 2;
+    if (withDepth && depth) out.depthTexture = new T.DepthTexture(1,1,T.UnsignedIntType);
+    return out;
+  }
+  const frameBuffer = target(true);
+  const layers = [target(), target(), target()];
+  const screen = new T.Scene(), lens = new T.Camera();
+  const vertexShader = `
+    varying vec2 st;
+    void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}
+  `;
+  function pass(uniforms, fragmentShader) {
+    return new T.ShaderMaterial({uniforms, vertexShader, fragmentShader, depthTest:false, depthWrite:false});
+  }
+  const blur = pass({image:{value:null}, stepUV:{value:new T.Vector2()}, cut:{value:1}}, `
+    varying vec2 st;
+    uniform sampler2D image;
+    uniform vec2 stepUV;
+    uniform float cut;
+    vec3 hot(vec2 p) {
+      vec3 s=texture2D(image,p).rgb;
+      float energy=max(s.r,max(s.g,s.b));
+      return min(s,vec3(3.35))*mix(1.,smoothstep(.54,1.48,energy),cut);
+    }
+    void main(){
+      vec2 d=stepUV;
+      vec3 sum=hot(st)*4.;
+      sum+=(hot(st+d.xy)+hot(st-d.xy)+hot(st+vec2(d.x,-d.y))+hot(st+vec2(-d.x,d.y)))*2.;
+      sum+=hot(st+vec2(d.x*2.,0.))+hot(st-vec2(d.x*2.,0.))+hot(st+vec2(0.,d.y*2.))+hot(st-vec2(0.,d.y*2.));
+      gl_FragColor=vec4(sum/16.,1.);
+    }
+  `);
+  const composite = pass({
+    original:{value:frameBuffer.texture}, nearGlow:{value:layers[0].texture},
+    farGlow:{value:layers[1].texture}, veil:{value:layers[2].texture},
+    zmap:{value:frameBuffer.depthTexture || frameBuffer.texture}, texel:{value:new T.Vector2()},
+    exposure:{value:1}, grainSeed:{value:0}, sunSpot:{value:V()}, focusDistance:{value:0}
+  },`
+    varying vec2 st;
+    uniform sampler2D original,nearGlow,farGlow,veil,zmap;
+    uniform float exposure,grainSeed,focusDistance;
+    uniform vec3 sunSpot;
+    uniform vec2 texel;
+    float viewZ(vec2 p) {
+      return .26/(1.-texture2D(zmap,p).r*(1.-.26/6900.));
+    }
+    // Small aperture blur in the wide shots, selective focus on close passes.
+    vec3 lensFocus(vec3 centre,float z) {
+      float aperture=1.-smoothstep(18.,69.,focusDistance);
+      float coc=abs(1.-focusDistance/max(z,.1));
+      float radius=aperture*min(.0036,max(0.,coc-.18)*.0047);
+      if(aperture<=0.) return centre;
+      vec2 disk=vec2(texel.x/texel.y,1.)*radius;
+      vec2 spoke=vec2(.915,.403);
+      vec3 sum=centre*2.;
+      for(int i=0;i<10;i++) {
+        vec2 stepUV=disk*spoke*sqrt(.1+float(i)*.1);
+        sum+=texture2D(original,st+stepUV).rgb;
+        spoke=mat2(-.7374,.6755,-.6755,-.7374)*spoke;
+      }
+      return mix(centre,sum/12.,smoothstep(.36,1.,radius/texel.y));
+    }
+    float contact(float z) {
+      vec2 stepSize=texel*clamp(550./z,1.8,12.);
+      float sum=0.;
+      vec2 axis=vec2(.857,.515);
+      for(int i=0;i<5;i++){
+        vec2 delta=stepSize*axis*(.4+float(i)*.41);
+        vec2 d=(vec2(z)-vec2(viewZ(st+delta),viewZ(st-delta)))/(.28+z*.009);
+        vec2 side=clamp(d*1.8,-1.,1.)*(1.-smoothstep(vec2(.85),vec2(3.8),abs(d)));
+        sum+=max(0.,side.x+side.y-.12);
+        axis=mat2(.362,.932,-.932,.362)*axis;
+      }
+      return mix(max(.48,1.-sum*.091),1.,smoothstep(390.,460.,z));
+    }
+    vec3 film(vec3 x){
+      x=max(x,vec3(0.));
+      vec3 result=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);
+      return pow(clamp(result,0.,1.),vec3(.455));
+    }
+    float luma(vec3 s){return dot(s,vec3(.299,.587,.114));}
+    void main(){
+      vec3 rgb=texture2D(original,st).rgb;
+      vec3 n=texture2D(original,st+vec2(0.,texel.y)).rgb;
+      vec3 s=texture2D(original,st-vec2(0.,texel.y)).rgb;
+      vec3 e=texture2D(original,st+vec2(texel.x,0.)).rgb;
+      vec3 w=texture2D(original,st-vec2(texel.x,0.)).rgb;
+      vec2 grad=vec2(luma(n-s),luma(w-e));
+      float edge=length(grad);
+      vec2 along=grad/(edge+.001)*texel*.64;
+      vec3 soft=(texture2D(original,st+along).rgb+texture2D(original,st-along).rgb)*.5;
+      rgb=mix(rgb,soft,.64*smoothstep(.018,.28,edge));
+      ${depth ? 'float z=viewZ(st); rgb=lensFocus(rgb,z)*contact(z);' : ''}
+      vec3 bloom=texture2D(nearGlow,st).rgb*.16+texture2D(farGlow,st).rgb*.13+texture2D(veil,st).rgb*.12;
+      vec2 dx=vec2(texel.x*8.,0.);
+      bloom+=(texture2D(farGlow,st+dx).rgb+texture2D(farGlow,st-dx).rgb)*.032;
+      vec2 q=st-.5;
+      vec2 offset=st-sunSpot.xy;
+      offset.x*=texel.y/texel.x;
+      float radius=length(offset);
+      float visible=sunSpot.z*smoothstep(.65,1.9,texture2D(original,sunSpot.xy).r);
+      float star=atan(offset.y,offset.x);
+      float flare=pow(abs(cos(star*5.)),105.)*.39*exp(-radius*28.);
+      flare+=.48*exp(-abs(offset.y)*630.-abs(offset.x)*8.);
+      flare+=.18*exp(-radius*9.);
+      vec2 ghost=st-.5+(sunSpot.xy-.5)*.66;
+      ghost.x*=texel.y/texel.x;
+      flare+=.006*exp(-35.*abs(length(ghost)-.058));
+      rgb+=visible*vec3(1.,.74,.46)*flare;
+      rgb=(rgb+bloom)*exposure*(1.-.56*dot(q,q));
+      vec3 col=film(rgb);
+      col=mix(col, col*vec3(.80,.95,1.09),.62*(1.-smoothstep(.04,.61,luma(col))));
+      float grain=fract(52.982*fract(dot(gl_FragCoord.xy+grainSeed,vec2(.06711,.005837))));
+      gl_FragColor=vec4(col+(grain-.5)*.012,1.);
+    }
+  `);
+  const quad = new T.Mesh(new T.PlaneGeometry(2,2),blur);
+  quad.frustumCulled = false;
+  screen.add(quad);
+  const pixel = new T.Vector2();
+  function resize() {
+    renderer.setPixelRatio(sceneScale());
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.getDrawingBufferSize(pixel);
+    frameBuffer.setSize(pixel.x,pixel.y);
+    layers.forEach((item,i) => {
+      const divisor = [2,4,10][i];
+      item.setSize(Math.max(1,Math.floor(pixel.x/divisor)), Math.max(1,Math.floor(pixel.y/divisor)));
+    });
+    composite.uniforms.texel.value.set(1/pixel.x,1/pixel.y);
+  }
+  resize();
+  function render(day) {
+    renderer.info.reset();
+    const refresh=flight.active && flight.height<65 ? 2 : 3;
+    renderer.shadowMap.needsUpdate = state.shadows && day>0 &&
+      (renderer.shadowMap.needsUpdate || (!state.paused && frame%refresh===0) || frame<2);
+    renderer.setRenderTarget(frameBuffer);
+    renderer.render(scene,camera);
+    quad.material = blur;
+    let source = frameBuffer;
+    for (const layer of layers) {
+      blur.uniforms.image.value = source.texture;
+      blur.uniforms.stepUV.value.set(1.3/source.width,1.3/source.height);
+      blur.uniforms.cut.value = source === frameBuffer ? 1 : 0;
+      renderer.setRenderTarget(layer);
+      renderer.render(screen,lens);
+      source = layer;
+    }
+    const solarPoint=composite.uniforms.sunSpot.value;
+    solarPoint.copy(backdrop.uniforms.sunlight.value).multiplyScalar(1200).add(camera.position).project(camera);
+    const fade=1-smooth(.96,1,Math.max(Math.abs(solarPoint.x),Math.abs(solarPoint.y)));
+    solarPoint.set(solarPoint.x*.5+.5,solarPoint.y*.5+.5,solarPoint.z<1?day*fade:0);
+    composite.uniforms.exposure.value = lerp(1.24, 1.02, day);
+    composite.uniforms.grainSeed.value = Math.floor(state.time*24)%47;
+    composite.uniforms.focusDistance.value = camera.position.distanceTo(view.target);
+    quad.material = composite;
+    renderer.setRenderTarget(null);
+    renderer.render(screen,lens);
+  }
+  return {render, resize, hdr};
+}
+
+function cladding() {
+  return paint(1024, 512, (ctx,w,h) => {
+    ctx.fillStyle = '#4c565b';
+    ctx.fillRect(0,0,w,h);
+    for (let row=0;row<4;row++) {
+      for (let col=0;col<8;col++) {
+        ctx.save();
+        ctx.translate(col*128,row*128);
+        const value = Math.floor(random(188,240));
+        ctx.fillStyle = 'rgb('+value+','+value+','+(value-3)+')';
+        ctx.fillRect(1,1,126,126);
+        ctx.strokeStyle='#f6f6ef';
+        ctx.strokeRect(2,2,124,124);
+        ctx.fillStyle = '#62666a';
+        for (const x of [7,121]) for (const y of [7,121]) ctx.fillRect(x-1,y-1,3,3);
+        if (random() < .32) {
+          ctx.fillRect(13,74,40,26);
+          ctx.fillStyle = '#b4b5af';
+          for (let j=0;j<6;j++) ctx.fillRect(14,75+j*4,38,1.4);
+        } else if (random() < .45) {
+          ctx.strokeStyle = '#929895';
+          ctx.strokeRect(28,19,72,88);
+          ctx.fillRect(32,60,3,12);
+          ctx.fillStyle = '#b06029';
+          ctx.fillRect(73,25,21,6);
+        }
+        ctx.fillStyle = '#858886';
+        ctx.fillRect(90,111,22,2);
+        ctx.fillRect(97,115,15,2);
+        ctx.restore();
+      }
+    }
+    for (let i=0;i<16000;i++) {
+      ctx.fillStyle=random()<.5?'#0000000c':'#ffffff23';
+      ctx.fillRect(random(0,w),random(0,h),random(1,6),random(1,3));
+    }
+  });
+}
+
+function windowBand() {
+  return paint(2048,128,(ctx,w,h) => {
+    ctx.fillStyle='#0c1921';
+    ctx.fillRect(0,0,w,h);
+    for (let i=0;i<48;i++) {
+      const x=i*w/48;
+      const litRoom = random()>.24;
+      const warm = random()>.32;
+      const glass = ctx.createLinearGradient(0,8,0,h-5);
+      glass.addColorStop(0,litRoom ? (warm?'#fef4ce':'#d5f7ff') : '#43616d');
+      glass.addColorStop(.25,litRoom ? (warm?'#f2b96e':'#87bdce') : '#1b2733');
+      glass.addColorStop(.84,litRoom ? (warm?'#a58560':'#58798a') : '#1a242a');
+      glass.addColorStop(1,'#253238');
+      ctx.fillStyle=glass;
+      ctx.fillRect(x+1,9,40,h-18);
+      ctx.fillStyle='#17232b';
+      ctx.fillRect(x,22,42,4);
+      ctx.fillRect(x+3,random(76,107),random(22,39),34);
+      if (random()<.45) ctx.fillRect(x+26,27,3,60);
+      if (litRoom) {
+        ctx.fillStyle=warm?'#ffeaca':'#def5ff';
+        ctx.fillRect(x+5,12,32,7);
+        ctx.fillStyle='#84d7de';
+        ctx.fillRect(x+6,83,12,4);
+      }
+    }
+  });
+}
+function initMaterials() {
+  const hull = cladding();
+  const cells = paint(1024,512,(ctx,w,h) => {
+    ctx.fillStyle='#738593';
+    ctx.fillRect(0,0,w,h);
+    for (let i=0;i<20;i++) for (let j=0;j<10;j++) {
+      const x=i*51.2,y=j*51.2;
+      ctx.fillStyle=['#263c57','#1d3147','#2a4359','#192f44'][Math.floor(random(0,4))];
+      ctx.fillRect(x+1,y+1,49.6,49.6);
+      ctx.fillStyle='#8096ad';
+      for (let n=0;n<4;n++) ctx.fillRect(x+5+n*13,y,1,51);
+    }
+  });
+  const wear = paint(512,512,(ctx,w,h)=>{
+    const pixels=ctx.createImageData(w,h);
+    for(let i=0;i<pixels.data.length;i+=4) {
+      const value=218+Math.floor(random(-25,25));
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;
+      pixels.data[i+3]=255;
+    }
+    ctx.putImageData(pixels,0,0);
+    for(let i=0;i<280;i++) {
+      ctx.strokeStyle=i%3?'#32312f24':'#ffffff51';
+      ctx.lineWidth=random(.31,1.9);
+      const x=random(0,w), y=random(0,h);
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+random(2,51),y+random(-9,9));ctx.stroke();
+    }
+  },false);
+  const dark = pbr(0x273139,.56,.58);
+  const windows = windowBand();
+  Object.assign(mats,{
+    shell:pbr(0xf1f1ec,.32,.45,{map:hull,bumpMap:hull,bumpScale:.025}),
+    pearl:pbr(0xe2e4df,.26,.38), panel:pbr(0xa7b1b4,.48,.52,{map:hull}),
+    gun:pbr(0x596976,.68,.37,{map:hull}), metal:pbr(0x9aa7ab,.77,.32),
+    silver:pbr(0xced3d3,.71,.27), dark, tyre:pbr(0x1c2023,.11,.79),
+    carbon:pbr(0x101721,.43,.41), glass:pbr(0x183446,.68,.16),
+    bronze:pbr(0xa05c31,.52,.41), gold:pbr(0xe69233,.62,.34),
+    orange:pbr(0xd96528,.36,.45), bone:pbr(0xbcb5a6,.42,.61),
+    solar:pbr(0xe5edff,.43,.26,{map:cells}), green:pbr(0x78834d,.07,.85),
+    canopy:pbr(0x86c3d4,.38,.18,{transparent:true, opacity:.24,depthWrite:false}),
+    amber:lit(0xffac50,3.2), blue:lit(0x84d9ff,2.55), white:lit(0xfff3df,3.8),
+    red:lit(0xff3214,4), mint:lit(0x75ffce,2.2), display:lit(0x86dcf5,.92),
+    windows:lit(0xffffff,1.7), grow:lit(0xffe2a1,2.7,false)
+  });
+  mats.windows.map = windows;
+  for(const surface of [mats.pearl,mats.gun,mats.metal,mats.silver,mats.bronze,mats.gold,mats.orange,mats.bone,mats.dark]) {
+    surface.roughnessMap=wear;
+    surface.roughness=Math.min(.94,surface.roughness*1.49);
+    if(!surface.map) surface.map=wear;
+    surface.envMapIntensity=.83;
+  }
+  const env = paint(512,256,(ctx,w,h) => {
+    const sky = ctx.createLinearGradient(0,0,0,h);
+    for (const [stop,hex] of [[0,'#0d1625'],[.34,'#243448'],[.485,'#8696a9'],[.51,'#3d4b57'],[.68,'#595c60'],[1,'#25272b']]) {
+      sky.addColorStop(stop,hex);
+    }
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,w,h);
+    for (let i=0;i<95;i++) {
+      ctx.fillStyle = i%3===0 ? '#c7b396' : '#cbd2d4';
+      ctx.fillRect(random(0,512),random(108,147),random(2,14),random(1,4));
+    }
+    ctx.fillStyle='#fff6df';
+    ctx.fillRect(306,80,13,19);
+  });
+  env.mapping=T.EquirectangularReflectionMapping;
+  const compiler = new T.PMREMGenerator(renderer);
+  scene.environment = compiler.fromEquirectangular(env).texture;
+  compiler.dispose();
+  env.dispose();
+}
+const stencils = new Map();
+function placard(parent, text, x, y, z, width, height, invert=false) {
+  const key = text + invert;
+  if (!stencils.has(key)) {
+    const map = paint(512,128,(ctx,w,h) => {
+      ctx.fillStyle=invert?'#dfe3df':'#182529';
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle=invert?'#172128':'#f2eee1';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.font='bold 88px Arial, Microsoft YaHei';
+      ctx.fillText(text,273,70,410);
+      ctx.fillStyle='#e8742a';
+      ctx.fillRect(15,14,19,100);
+    });
+    stencils.set(key,pbr(0xffffff,.18,.54,{map,emissive:color(0x737e80),emissiveMap:map}));
+  }
+  return mesh(parent,new T.PlaneGeometry(width,height),stencils.get(key),x,y,z);
+}
+function band(parent, y, radius, height, mat, repeats = 1, taper = 0) {
+  const geo = new T.CylinderGeometry(radius+taper,radius,height,96,1,true);
+  const uv = geo.attributes.uv;
+  for (let i=0;i<uv.count;i++) uv.setX(i,uv.getX(i)*repeats);
+  mat.map.wrapS = T.RepeatWrapping;
+  return mesh(parent,geo,mat,0,y,0);
+}
+function beacon(parent,x,y,z,scale=1) {
+  tube(parent,mats.metal,x,y,z,.055*scale,.08*scale,.6*scale,8);
+  const bulb=ball(parent,mats.red,x,y+.35*scale,z,.12*scale,.16*scale,.12*scale);
+  bulb.userData.joint=true;
+  const offset=random(0,3);
+  updates.push(t => {bulb.visible=state.lights && (t+offset)%2.7<.63;});
+}
+function truss(parent,x,z,height,width,levels,material=mats.metal) {
+  const tower=group(parent,x,0,z);
+  const r=width/2;
+  for (const sx of [-r,r]) for (const sz of [-r,r]) {
+    tube(tower,material,sx,height/2,sz,width*.038,width*.054,height,8);
+  }
+  for (let i=0;i<levels;i++) {
+    const y=height*i/levels, top=height*(i+1)/levels;
+    const d=i%2===0 ? r : -r;
+    for (const s of [-r,r]) {
+      beam(tower,material,[-d,y,s],[d,top,s],width*.026);
+      beam(tower,material,[s,y,d],[s,top,-d],width*.026);
+      box(tower,material,s,top,0,width*.07,width*.07,width);
+      box(tower,material,0,top,s,width,width*.07,width*.07);
+    }
+  }
+  return tower;
+}
+function railing(parent,radius,y,count=48) {
+  ring(parent,mats.metal,0,y+.86,0,radius,.043,96);
+  ring(parent,mats.dark,0,y+.38,0,radius,.035,96);
+  radial(parent,count,radius,post => box(post,mats.metal,0,y+.45,0,.065,.9,.065));
+}
+function antenna(parent,x,y,z,scale=1) {
+  const stand=group(parent,x,y,z);
+  stand.scale.setScalar(scale);
+  tube(stand,mats.gun,0,.76,0,1,1.6,1.52,12);
+  tube(stand,mats.shell,0,1.7,0,.7,1,.68,12);
+  const pivot=joint(stand,0,3.2,0);
+  tube(stand,mats.dark,0,2.45,0,.52,.71,1.52,16);
+  const head=group(pivot);
+  head.rotation.x=-.64;
+  const bowl=new T.LatheGeometry(Array.from({length:14},(_,i)=>new T.Vector2(3.75*i/13,1.37*(i/13)**2-.49)),48);
+  const lining=mesh(head,bowl,pbr(0xe2e6e6,.42,.49,{side:T.DoubleSide}));
+  lining.rotation.x=Math.PI/2;
+  ring(head,mats.metal,0,0,.88,3.74,.095).rotation.x=0;
+  for (let i=0;i<8;i++) {
+    const x=Math.sin(i*TAU/8),y=Math.cos(i*TAU/8);
+    beam(head,mats.metal,[x*.61,y*.61,-.58],[x*3.7,y*3.7,.85],.066);
+    if (i%2===0) beam(head,mats.dark,[x*3.4,y*3.4,.67],[0,0,2.55],.046);
+  }
+  tube(head,mats.bronze,0,0,2.65,.26,.22,.58,12).rotation.x=Math.PI/2;
+  ball(head,mats.blue,0,0,2.97,.11);
+  const offset=random(0,TAU);
+  updates.push(t => {
+    pivot.rotation.y=-.64+Math.sin(t*.135+offset)*.95;
+    head.rotation.x=-.59+Math.sin(t*.23+offset)*.18;
+  });
+  seal(pivot);
+  return stand;
+}
+
+function commandRing() {
+  const hub=group(scene,-13,0,-20);
+  const m=mats;
+  land.stamp(-13,-20,40,38);
+  tube(hub,m.dark,0,2.4,0,26.5,30,4.8,64);
+  tube(hub,m.panel,0,4.6,0,26,27,1.2,64);
+  tube(hub,m.gun,0,8,0,23.8,24.7,6.4,64);
+  band(hub,7.5,24.4,2.45,m.windows,3);
+  for (const [h,r] of [[5.4,25.3],[9.1,25],[11.4,23.6],[18.1,22.4],[21.7,14.4]]) {
+    tube(hub,m.dark,0,h,0,r,r+.28,.63,80);
+    ring(hub,m.silver,0,h+.23,0,r,.16,96);
+  }
+  tube(hub,m.panel,0,10.4,0,22.9,25,2.18,80);
+  tube(hub,m.carbon,0,14.4,0,23.65,20.5,6.3,80);
+  band(hub,14.67,21.68,3.47,m.windows,3,2.18);
+  tube(hub,m.shell,0,17.2,0,25.15,24,1.32,80);
+  tube(hub,m.dark,0,17.95,0,25.17,25.16,.28,80);
+  tube(hub,m.shell,0,19.46,0,17.75,25.2,2.74,80);
+  ring(hub,m.metal,0,20.84,0,17.76,.23,96);
+  railing(hub,24.88,17.96,64);
+  radial(hub,40,24.3,(part,i) => {
+    const prominent=i%5===0;
+    box(part,prominent?m.pearl:m.metal,0,14.39,-1.45,prominent?1.22:.25,5.32,.45).rotation.x=.55;
+    box(part,m.gun,0,19.55,-2.9,.18,.19,7.54).rotation.x=.37;
+    box(part,i%5===2?m.orange:m.panel,0,6.7,.57,prominent?2.6:.61,4.2,1.42).rotation.x=-.18;
+    if (i%2===0) box(part,i%10?m.blue:m.amber,0,16.9,.49,2.49,.11,.31);
+    if (prominent) {
+      box(part,m.dark,0,5,1.4,4.1,8.6,3.53,.31).rotation.x=-.21;
+      box(part,m.shell,0,4.9,2.94,3.68,8.8,1.38,.28).rotation.x=-.21;
+      box(part,m.orange,0,6.49,3.43,3.7,.63,.42).rotation.x=-.21;
+      for (const side of [-1,1]) {
+        beam(part,m.metal,[side*1.65,1,5.5],[side*1.65,10.6,.1],.28);
+        beam(part,m.gun,[side*1.65,5,3.15],[side*1.65,11,-1.3],.18);
+      }
+      land.stamp(-13+Math.sin(i*TAU/40)*28,-20+Math.cos(i*TAU/40)*28,6,6,'warm',.48);
+    }
+  });
+  tube(hub,m.carbon,0,21.95,0,14.8,15.6,2.5,64);
+  band(hub,22.45,15.31,1.7,m.windows,2);
+  tube(hub,m.shell,0,23.8,0,12.4,16.3,1.48,64);
+  tube(hub,m.gun,0,24.7,0,10.92,12.7,.77,64);
+  radial(hub,24,12.15,(part,i) => {
+    box(part,m.dark,0,24.72,0,2.2,.51,1.7);
+    for(let j=0;j<4;j++) box(part,m.metal,0,25.04,j*.35-.54,1.96,.2,.15);
+    if(i%4===0) beacon(part,0,25.5,0);
+  });
+  const core=group(hub,-2,24,0);
+  tube(core,m.shell,0,2.6,0,6,7.55,5.18,32);
+  band(core,4.46,6.37,1.04,m.windows);
+  tube(core,m.dark,0,5.33,0,6.6,6.55,.62,32);
+  ball(core,m.pearl,0,5.65,0,4.9,2.1,4.9);
+  for (const [x,z,h,w] of [[-6,-2,18,1.9],[-3,-4,25,1.2],[5,-3,14,1.5],[7,3,9,.94]]) {
+    truss(core,x,z,h,w,7);
+    tube(core,m.metal,x,h+2,z,.045,.1,5,8);
+    beacon(core,x,h+4.34,z,1.5);
+    for(let j=1;j<4;j++) box(core,m.panel,x+w*.45,h*.54+j*1.55,z,.67,1.2,.5);
+  }
+  antenna(hub,4.8,24.9,6.4,.80);
+  const lock=group(hub,4,0,26.4);
+  box(lock,m.dark,0,3.67,0,12.9,7.54,5.95,.5);
+  box(lock,m.shell,0,7.1,0,14.3,1.37,7.2,.22);
+  box(lock,m.carbon,0,2.89,2.94,9,5.68,.56);
+  for (const side of [-1,1]) {
+    box(lock,m.panel,2.1*side,2.82,3.22,4.12,5.55,.13);
+    box(lock,m.amber,4.89*side,2.96,3.05,.13,4.91,.1);
+  }
+  placard(lock,'TRQ  /  01',0,7.14,3.62,8.14,1.19);
+  box(lock,m.white,0,6.16,3.2,9.1,.13,.15);
+  seal(hub);
+  site(hub,'静海指挥环','TRQ-01  /  CONTROL','上下两层环形观察廊统筹地面交通与轨道接驳。顶部天线独立俯仰，持续跟踪经过的中继器。',15,79,() => toggle('lights'),()=>state.lights?'全站照明已接通':'工作照明已关闭');
+  return hub;
+}
+
+function tunnel(parent, from, to, radius=1.95) {
+  const mid = V().addVectors(from,to).multiplyScalar(.5);
+  const tubeGroup = group(parent,mid.x,mid.y,mid.z);
+  const span = to.clone().sub(from);
+  tubeGroup.quaternion.setFromUnitVectors(axisY,span.clone().normalize());
+  const length = span.length();
+  tube(tubeGroup,mats.shell,0,0,0,radius,radius,length,20);
+  for (let j=0;j<=length;j+=3.5) {
+    tube(tubeGroup,mats.gun,0,j-length/2,0,radius+.13,radius+.13,.45,20);
+  }
+  for (const sign of [-1,1]) {
+    box(tubeGroup,mats.dark,sign*radius,0,0,.22,length,.65);
+    box(tubeGroup,mats.amber,sign*(radius+.12),0,0,.068,length,.086);
+  }
+}
+function dome(x,z,radius,habitat) {
+  const shell = group(scene,x,0,z), m=mats;
+  land.stamp(x,z,radius*1.51,radius*1.51);
+  const deck = 2.75;
+  tube(shell,m.dark,0,.91,0,radius+1,radius+2,1.85,64);
+  tube(shell,m.shell,0,2.05,0,radius+.79,radius+1.06,1.08,64);
+  tube(shell,m.gun,0,2.61,0,radius+.81,radius+.85,.24,64);
+  ring(shell,m.silver,0,deck,0,radius+.1,.22,80);
+  radial(shell,32,radius+.91,(section,i) => {
+    box(section,i%4===0?m.orange:m.dark,0,1.5,.24,.61,2.7,.62).rotation.x=-.26;
+    if(i%2===0) box(section,habitat?m.blue:m.amber,0,2.1,.04,radius*.135,.12,.23);
+  });
+  const crown=group(shell,0,deck,0);
+  const glass=mesh(crown,new T.SphereGeometry(radius,72,32,0,TAU,0,Math.PI*.5),m.canopy);
+  glass.scale.y=.80;
+  const lattice=new T.IcosahedronGeometry(1,habitat?5:4).attributes.position;
+  const edges=new Set();
+  function point(i) {
+    const v=V().fromBufferAttribute(lattice,i);
+    return [v.x*radius,v.y*radius*.8,v.z*radius];
+  }
+  for(let i=0;i<lattice.count;i+=3) {
+    for(let j=0;j<3;j++) {
+      const a=point(i+j), b=point(i+(j+1)%3);
+      if(a[1]<0 && b[1]<0) continue;
+      if(a[1]<0 || b[1]<0) {
+        const lower=a[1]<0?a:b, upper=a[1]<0?b:a;
+        const f=-lower[1]/(upper[1]-lower[1]);
+        for(let k=0;k<3;k++) lower[k]=lerp(lower[k],upper[k],f);
+      }
+      const key=a.map((v,k)=>Math.round((v+b[k])*1000)).join(',');
+      if(edges.has(key) || Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.01) continue;
+      edges.add(key);
+      beam(crown,m.metal,a,b,radius*.0051);
+    }
+  }
+  tube(crown,m.shell,0,radius*.79,0,radius*.112,radius*.158,.6,24);
+  ring(crown,m.amber,0,radius*.81,0,radius*.108,.07);
+  if(habitat) {
+    tube(crown,m.panel,0,.09,0,radius*.86,radius*.91,.2,64);
+    ring(crown,m.amber,0,.24,0,radius*.73,.081);
+    projectionTable(crown);
+    const screens=bridgeConsole();
+    radial(crown,12,8.9,(desk,i) => {
+      box(desk,m.dark,0,.83,0,3.22,1.56,1.16,.15);
+      box(desk,m.pearl,0,1.67,0,3.52,.2,1.85,.085);
+      box(desk,m.carbon,0,2.39,.31,3.17,1.42,.29,.09).rotation.x=.19;
+      const terminal=mesh(desk,new T.PlaneGeometry(2.97,1.22),screens,0,2.42,.152);
+      terminal.rotation.order='XYZ';
+      terminal.rotation.x=.19;
+      terminal.rotation.y=Math.PI;
+      box(desk,m.dark,0,1.79,-.41,2.32,.074,.68);
+      for(let k=0;k<9;k++) {
+        box(desk,k===8?m.amber:m.metal,(k-4)*.24,1.84,-.56,.188,.061,.22);
+        box(desk,m.panel,(k-4)*.24,1.84,-.28,.19,.052,.18);
+      }
+      box(desk,m.blue,1.36,1.81,-.54,.16,.05,.078);
+      box(desk,m.gun,0,.79,-1.94,1.4,.47,1.32,.17);
+      box(desk,m.bone,0,1.55,-2.47,1.4,1.62,.31,.14);
+      tube(desk,m.metal,0,.36,-1.89,.25,.53,.71,10);
+      if(i%2===0) {
+        box(desk,m.shell,0,1.63,4.28,3.7,3.31,1.12,.19);
+        for(let j=0;j<4;j++) box(desk,m.dark,0,.57+j*.71,3.68,3.2,.47,.16);
+      }
+    });
+    radial(crown,8,12.6,(leg,i) => {
+      beam(leg,m.pearl,[0,0,0],[0,7.7,-2.6],.19);
+      beam(leg,m.white,[0,7.7,-2.6],[0,9.01,-5.05],.105);
+    });
+    ring(crown,m.gun,0,9,0,7.6,.25);
+    ring(crown,m.white,0,8.79,0,7.64,.093);
+  } else {
+    hydroponicBeds(crown,radius);
+  }
+  const light=new T.PointLight(habitat?0xffc087:0xffd192,1.8,radius*1.68,1.4);
+  light.position.set(0,deck+radius*.45,0);
+  shell.add(light);
+  updates.push(() => {
+    light.intensity=(habitat?state.lights:state.grow) ? 1.68 : 0;
+    if(!habitat) m.grow.color.copy(color(0xffe3ad)).multiplyScalar(state.grow?2.95:.02);
+  });
+  land.stamp(x,z+radius,16,9,'warm',.56);
+  seal(shell);
+  site(shell,habitat?'栖居穹顶':'水培温室',habitat?'HAB-02  /  CREW':'BIO-03  /  HYDROPONICS',
+    habitat?'穹顶下的环形工作台负责交接班和巡视调度。中央投影球旁留出了一条供值班机器人通行的环路。':'七排水培床共用回水总管。点击穹顶可切换植株上方的补光灯。',
+    6,radius*2.92,habitat?null:()=>toggle('grow'),habitat?null:()=>state.grow?'补光阶段':'暗周期');
+  return shell;
+}
+
+function pressureModule(parent,x,z,length,text,angle=0) {
+  const unit=group(parent,x,0,z), m=mats;
+  unit.rotation.y=angle;
+  box(unit,m.dark,0,.72,0,9.1,1.44,length+.2,.37);
+  tube(unit,m.shell,0,4.32,0,4.16,4.16,length,24).rotation.x=Math.PI/2;
+  for(const side of [-1,1]) {
+    ball(unit,m.panel,0,4.32,side*length*.5,4.14,4.14,1.9);
+    box(unit,m.gun,side*3.59,3.24,0,1.14,3.55,length-.51);
+    for(let i=-length/2+2;i<length/2;i+=3.15) {
+      box(unit,m.dark,side*4.135,4.6,i,.39,1.69,2.35,.17);
+      box(unit,i>1?m.amber:m.blue,side*4.36,4.59,i,.1,.92,1.8);
+    }
+  }
+  for(let i=-length/2;i<=length/2;i+=length/4) {
+    ring(unit,m.metal,0,4.32,i,4.18,.23,28).rotation.x=0;
+  }
+  box(unit,m.gun,0,8.35,0,3.73,.65,length-.83,.16);
+  for(let i=0;i<6;i++) box(unit,m.metal,0,8.75,(i-2.5)*length*.123,3,.21,.58);
+  tube(unit,m.dark,0,4.04,length/2+1.39,2.69,2.69,1.8,24).rotation.x=Math.PI/2;
+  tube(unit,m.panel,0,4.04,length/2+2.33,2.26,2.26,.17,24).rotation.x=Math.PI/2;
+  placard(unit,text,0,4.31,length/2+2.43,3.58,1.15);
+  land.stamp(x,z,9,length*.82,'ao',.87,-angle);
+  return unit;
+}
+function buildDistricts() {
+  commandRing();
+  dome(-49,17,16.5,true);
+  dome(-78,8,11,false);
+  const district=group(scene);
+  for(const [x,z,len,text,a] of [[-71,-17,18,'LAB 04',-.12],[-53,-28,23,'MED 06',-.17],[-87,-18,16,'H2O',-.10],[-30,25,15,'HAB 07',.02],[-67,32,14,'HAB 05',-.72]]) {
+    pressureModule(district,x,z,len,text,a);
+  }
+  for(const [x,z,dx,dz] of [[-13,-20,-49,17],[-49,17,-78,8],[-78,8,-71,-17],[-53,-28,-13,-20],[-53,-28,-87,-18],[-49,17,-67,32],[-49,17,-30,25],[-30,25,-18,1]]) {
+    const start=V(x,3.23,z), end=V(dx,3.23,dz);
+    const axis=end.clone().sub(start).normalize();
+    function setback(px,pz) {
+      if(px===-49 && pz===17) return 15.3;
+      if(px===-78 && pz===8) return 9.88;
+      if(px===-13 && pz===-20) return 22;
+      return 0;
+    }
+    start.addScaledVector(axis,setback(x,z));
+    end.addScaledVector(axis,-setback(dx,dz));
+    tunnel(district,start,end);
+  }
+  seal(district);
+  const research = site(district,'联合科研区','LAB-04  /  MED-06','封闭的连廊把水循环站、样本舱、诊疗舱和温室接在同一条加压通道上。',7,57);
+  research.anchor=V(-70,5,-18);
+  const ridge=group(scene);
+  for (const [x,z,s] of [[-96,0,2.25],[-87,24,1.4],[26,-7,1.87],[18,-3,1.05],[-102,-33,1.34]]) {
+    antenna(ridge,x,0,z,s);
+    land.stamp(x,z,4*s,3*s);
+  }
+  seal(ridge);
+  const comm=site(ridge,'深空测控阵列','COM-05  /  RELAY','主碟跟踪高轨中继，短基线天线组交替扫过着陆走廊。',8,42);
+  comm.anchor=V(26,5,-7);
+}
+
+function tank(parent,x,z,radius,height) {
+  const vessel=group(parent,x,0,z), m=mats;
+  const r=radius;
+  tube(vessel,m.dark,0,.59,0,r*1.11,r*1.25,1.18,20);
+  tube(vessel,m.shell,0,height/2+.67,0,r,r,height,24);
+  ball(vessel,m.pearl,0,height+.64,0,r,r*.51,r);
+  for (const h of [.09,.23,.74,.97]) {
+    tube(vessel,h===.74?m.orange:m.metal,0,.7+height*h,0,r+.045,r+.045,h===.74?.52:.19,24);
+  }
+  tube(vessel,m.gun,0,height+.58+r*.53,0,r*.35,r*.4,.5,16);
+  for(const side of [-1,1]) box(vessel,m.metal,side*.42,height*.5+.6,r+.17,.081,height,.074);
+  for(let i=1;i<height;i+=.58) box(vessel,m.gun,0,i,r+.2,.87,.06,.06);
+  beam(vessel,m.bronze,[r+.35,.4,0],[r+.35,height+1.1,0],.14);
+  beam(vessel,m.bronze,[r+.35,height+1,0],[0,height+1,0],.14);
+}
+function solarFarm(x,z,rows,cols,angle) {
+  const field=group(scene,x,0,z), m=mats;
+  field.rotation.y=angle;
+  const hinges=[];
+  for(let j=0;j<rows;j++) {
+    const pz=(j-(rows-1)/2)*7.9;
+    const axle=joint(field,0,2.74,pz);
+    hinges.push(axle);
+    for(let i=0;i<cols;i++) {
+      const px=(i-(cols-1)/2)*9.93;
+      box(axle,m.metal,px,0,0,9.72,.23,6.43);
+      box(axle,m.solar,px,.15,0,9.55,.1,6.23);
+      for(const side of [-1,1]) {
+        const foot=px+side*3.4;
+        box(axle,m.metal,px+side*1.59,.21,0,.079,.071,6.42);
+        box(field,m.gun,foot,1.02,pz,.29,3.13,.4);
+        beam(field,m.metal,[foot,.03,pz-1.54],[foot,2.47,pz],.12);
+        tube(field,m.bronze,foot,2.54,pz,.28,.28,.78,12).rotation.z=Math.PI/2;
+      }
+    }
+    seal(axle);
+  }
+  let tilt=-.61;
+  let collection=0;
+  updates.push((t,dt)=>{
+    const sunAngle=(state.day-.25)*TAU;
+    const altitude=Math.sin(sunAngle);
+    const localZ=Math.cos(sunAngle)*(.286*Math.sin(angle)-.958*Math.cos(angle));
+    const target=altitude>0 ? clamp(Math.atan2(localZ,altitude),-.68,.68) : -.08;
+    tilt+=clamp(target-tilt,-.3*dt,.3*dt);
+    for(const axle of hinges) axle.rotation.x=tilt;
+    collection=altitude>0 ? Math.max(0,Math.cos(tilt)*altitude+Math.sin(tilt)*localZ) : 0;
+  });
+  seal(field);
+  land.stamp(x,z,cols*6,rows*5,'ao',.56,-angle);
+  site(field,'光伏翼阵','PWR  /  SOLAR','每排光伏板绕共轴支架跟踪太阳，日落后收平。余电储存起来，供月夜的生命保障系统使用。',3,57,null,
+    ()=>'倾角 '+Math.round(tilt*360/TAU)+'°  ·  相对受光 '+Math.round(collection*100)+'%');
+}
+function hangar(x,z,angle,sign) {
+  const hall=group(scene,x,0,z),m=mats;
+  hall.rotation.y=angle;
+  box(hall,m.gun,0,4.5,0,26,9,17,.91);
+  box(hall,m.shell,0,9.34,0,27.3,1.74,18.52,.72);
+  for(const side of [-1,1]) {
+    box(hall,m.panel,side*11.7,4.5,0,3.5,9.2,18.3,.52);
+    box(hall,m.orange,side*11.63,5.86,9.24,3.03,.71,.22);
+    for(let i=-3;i<=3;i++) box(hall,m.dark,side*13.4,4.85,i*2.55,.38,8,.5);
+    for(let i=0;i<4;i++) box(hall,m.gun,side*8.2,10.3,-6+i*3.8,7.7,.58,3.11,.14);
+  }
+  for(let i=0;i<2;i++) {
+    const px=i?5:-5;
+    box(hall,m.carbon,px,3.98,8.41,9.46,7.41,.48);
+    for(let j=0;j<12;j++) box(hall,m.panel,px,.61+j*.56,8.71,8.97,.505,.27);
+    box(hall,m.white,px,7.95,9.03,8.95,.19,.32);
+    box(hall,m.amber,px-4.68,3.9,8.9,.072,7.08,.11);
+  }
+  placard(hall,sign,0,9.37,9.35,10.4,1.47);
+  for(let i=0;i<9;i++) box(hall,m.metal,0,10.29,i*1.76-7,6,.27,.68);
+  land.stamp(x,z,20,16);
+  land.stamp(x,z+10,15,7,'cool',.69);
+  return seal(hall);
+}
+const cargoPort={x:-55,z:-92};
+function industrialZone() {
+  const m=mats;
+  const refinery=group(scene,-36,0,-55);
+  for(let i=0;i<6;i++) tank(refinery,(i%3)*8-8,Math.floor(i/3)*9,3.25,8+(i%2)*3);
+  for(let i=0;i<3;i++) {
+    const height=21+i*4;
+    const stack=group(refinery,18+i*6,0,0);
+    tube(stack,m.gun,0,height*.5,0,1.76,2.52,height,24);
+    for(let j=0;j<5;j++) {
+      tube(stack,m.metal,0,2+j*height*.19,0,2.82,2.84,.37,24);
+      box(stack,j%2?m.amber:m.blue,0,2.25+j*height*.19,2.16,1.05,.2,.24);
+    }
+    tube(stack,m.shell,0,height,0,1.81,1.83,2.4,24);
+    beacon(stack,0,height+1.64,0,1.26);
+    for(let j=0;j<4;j++) beam(stack,m.bronze,[j*.54-1,1,2.53],[j*.54-1,height-1,2.09],.13);
+  }
+  for(let j=0;j<4;j++) beam(refinery,m.silver,[-12,1.85+j*.41,5.22],[42,1.85+j*.41,5.22],.17);
+  land.stamp(-29,-52,41,14);
+  seal(refinery);
+  site(refinery,'制氧与储能站','O₂  /  ISRU','运抵的月壤进入预处理线。分离塔连接低温储罐，回收的氧进入生命保障与飞行补给管网。',10,63,null,
+    ()=>'已接收 '+oreDelivery.batches+' 批月壤  ·  '+(oreDelivery.unloading?'正在卸料':'等待下一班列车'));
+  const depot=hangar(54,8,-.16,'07   LOGISTICS');
+  site(depot,'重型维修库','BAY 07  /  GARAGE','大型气闸接收月面车，屋顶换热器带走维护区的热量。点击车库调度巡视车。',5,48,()=>toggle('patrol'));
+  const port=hangar(cargoPort.x,cargoPort.z,.18,'09   FREIGHT');
+  const rooftop=group(port,0,10.22,0);
+  runway(rooftop,7.7,'09');
+  seal(rooftop);
+  site(port,'货运空港','CARGO  /  09','自动货船沿外环补给各处前哨，点击可调度下一次运输。',6,53,() => jump.dispatchCargo());
+  const tanks=group(scene,84,0,0);
+  for(let i=0;i<6;i++) tank(tanks,(i%3)*6.3-6.3,Math.floor(i/3)*7,2.63,9+(i%3)*1.42);
+  seal(tanks);
+  land.stamp(84,4,17,12);
+  site(tanks,'低温补给站','LQ  /  12','独立的低温储罐通过隔热管桥为停机坪补给。高位阀组和检修梯沿罐壁排列。',6,41);
+  solarFarm(-99,-77,3,5,-.17);
+  solarFarm(-82,91,3,6,.16);
+  solarFarm(86,90,3,5,-.24);
+  solarFarm(6,-102,3,8,.09);
+
+  // Survey masts and small modular outposts carry the industrial scale to the foothills.
+  const outer=group(scene);
+  for(let i=0;i<19;i++) {
+    const a=(i+.35)*TAU/19;
+    const r=random(165,249);
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if (z>74 && Math.abs(x)<137) continue;
+    const outpost=group(outer,x,land.elevation(x,z)-1.4,z);
+    outpost.rotation.y=random(-.38,.38);
+    const count=Math.floor(random(3,8));
+    for(let j=0;j<count;j++) {
+      const px=j*7, pz=random(-8,8), height=random(6,14);
+      box(outpost,m.gun,px,(height-9)/2,pz,6.62,height+9,12.86);
+      box(outpost,m.panel,px,height,pz,6.9,1.32,13.8);
+      for(const side of [-1,1]) {
+        box(outpost,m.metal,px+side*2.72,height*.44,pz+6.57,.38,height+2,.53);
+        box(outpost,m.gun,px+side*2.44,height*.51,pz+6.83,.29,height,.39);
+      }
+      for(let k=0;k<5;k++) box(outpost,m.metal,px,height-2.93-k*.48,pz+6.52,4.53,.23,.39);
+      if(j%2===0) {
+        tube(outpost,m.gun,px,height+1.87,pz,.18,.32,3.7,8);
+        box(outpost,m.blue,px,height+3.83,pz,.19,.22,.19);
+      }
+      for(let n=0;n<4;n++) box(outpost,n%3?m.metal:m.dark,px,height+.98,pz-5+n*3.3,5.94,.84,2.61);
+      for(let k=0;k<4;k++) box(outpost,k%3?m.amber:m.blue,px-2.31+k*1.54,height-1.25,pz+6.46,1.1,.38,.12);
+    }
+    const h=random(18,42);
+    truss(outpost,0,-7,h,2.6,8,m.gun);
+    beacon(outpost,0,h+.5,-7,2);
+    for(let k=0;k<4;k++) tube(outpost,m.shell,-5.6,1.8,k*5,2.2,2.2,18.6,12);
+  }
+  seal(outer);
+}
+
+function buildRoutes() {
+  const m=mats, markers=group(scene);
+  const waypoints=[[-83.4,0,48],[-79,0,52.8],[-70,0,54],[-37,0,53],[-7,0,54],[30,0,49],[61,0,42],[78,0,25],[100,0,8],[96,0,-29],[73,0,-53],[22,0,-61],[21,0,-41],[32,0,-29],[32,0,-10],[14,0,7],[-9,0,17],[-16,0,37],[-41,0,42],[-70,0,43.9],[-78,0,43.2]];
+  const road = new T.CatmullRomCurve3(waypoints.map(p=>V(...p)),true);
+  road.arcLengthDivisions=900;
+  const ctx=land.ctx;
+  for(const [offset,width,tone] of [[0,7.05,'rgba(0,0,0,.26)'],[-1.55,.78,'rgba(0,0,0,.42)'],[1.55,.78,'rgba(0,0,0,.42)']]) {
+    ctx.beginPath();
+    for(let i=0;i<=560;i++) {
+      const point=road.getPointAt(i/560), t=road.getTangentAt(i/560);
+      ctx.lineTo(point.x+t.z*offset, point.z-t.x*offset);
+    }
+    ctx.strokeStyle=tone;
+    ctx.lineWidth=width;
+    ctx.stroke();
+  }
+  for(let i=0;i<58;i++) {
+    const point=road.getPointAt(i/58), t=road.getTangentAt(i/58);
+    for(const side of [-1,1]) {
+      const x=point.x+side*t.z*3.75,z=point.z-side*t.x*3.75;
+      tube(markers,m.dark,x,.32,z,.11,.19,.64,8);
+      tube(markers,i%4?m.blue:m.amber,x,.67,z,.12,.12,.2,8);
+      if(i%3===0) land.stamp(x,z,2.6,2.6,'cool',.39);
+    }
+  }
+  for(const [x,z,h] of [[-62,33,8],[-23,34,8],[19,35,8],[49,23,9],[40,-10,12],[84,-9,11],[-92,19,10],[0,11,8],[-29,-43,12],[70,17,8],[-58,61,8],[40,68,9],[-6,71,9]]) {
+    const post=group(markers,x,0,z);
+    tube(post,m.metal,0,h*.5,0,.093,.23,h,8);
+    tube(post,m.gun,0,.8,0,.4,.55,1.64,8);
+    box(post,m.gun,0,h,0,2.76,.45,.63);
+    for(const side of [-1,1]) box(post,m.white,.62*side,h-.1,.31,.96,.4,.33).rotation.x=.52;
+    land.stamp(x,z+2,8,7,'cool',.61);
+  }
+  seal(markers);
+  return road;
+}
+
+// The bridge displays read the same clock and trajectories as the exterior.
+function bridgeConsole() {
+  const map = paint(640,256,()=>{});
+  const c = map.image.getContext('2d');
+  const material = lit(0xc9eeff,1.65);
+  material.map = map;
+  let lastUpdate = -10;
+  updates.push(t=>{
+    if(t-lastUpdate<.24 || (lastUpdate>=0 && camera.position.distanceToSquared(V(-49,6,17))>3200)) return;
+    lastUpdate=t;
+    c.fillStyle='#071824';
+    c.fillRect(0,0,640,256);
+    c.strokeStyle='#194658';
+    c.lineWidth=1;
+    for(let j=0;j<12;j++){
+      c.beginPath();
+      c.moveTo(j*41+210,57);
+      c.lineTo(j*41+210,222);
+      c.stroke();
+    }
+    for(let j=0;j<6;j++) {
+      c.beginPath();
+      c.moveTo(210,58+j*32);
+      c.lineTo(624,58+j*32);
+      c.stroke();
+    }
+    c.strokeStyle='#437887';
+    c.beginPath();
+    for(let r=18;r<88;r+=21) {
+      c.moveTo(110+r,139);
+      c.arc(110,139,r,0,TAU);
+    }
+    c.moveTo(110,53);c.lineTo(110,223);c.moveTo(24,139);c.lineTo(196,139);
+    c.stroke();
+    for(const vessel of jump.vessels) {
+      const p=vessel.position;
+      c.fillStyle='#ffc17a';
+      c.fillRect(107+p.x*.153,136+p.z*.153,6,6);
+    }
+    const a=t*.72;
+    c.strokeStyle='#75ebda';
+    c.lineWidth=2;
+    c.beginPath();c.moveTo(110,139);c.lineTo(110+81*Math.cos(a),139+81*Math.sin(a));c.stroke();
+    for(let j=0;j<2;j++) {
+      c.beginPath();
+      c.strokeStyle=j?'#e7b378':'#96dbea';
+      for(let k=0;k<208;k++) {
+        const u=k*.045+t*.24;
+        c.lineTo(210+k*2,106+j*70+Math.sin(u+j)*23+Math.sin(u*3.2)*8+Math.sin(21*u)*3);
+      }
+      c.stroke();
+    }
+    c.fillStyle='#baeafa';
+    c.font='bold 18px Consolas,monospace';
+    c.fillText('TRQ  /  ORBITAL TRACKING',17,28);
+    c.fillText('ALT  '+flight.height.toFixed(1)+' M',432,28);
+    c.fillStyle='#69acae';
+    c.font='14px Consolas,monospace';
+    c.fillText('RELAY  /  03',54,245);
+    c.fillText('FLIGHT MET  '+flight.elapsed.toFixed(1).padStart(5,'0')+' S',215,245);
+    c.fillText('SURFACE   '+Math.floor(state.day*1440)+' MIN',454,245);
+    map.needsUpdate=true;
+  });
+  return material;
+}
+function projectionTable(parent) {
+  const m=mats;
+  tube(parent,m.dark,0,.95,0,2.59,2.16,1.74,64);
+  tube(parent,m.metal,0,1.78,0,3.23,2.6,.41,72);
+  tube(parent,m.carbon,0,2.03,0,3.21,3.23,.19,72);
+  ring(parent,m.blue,0,2.02,0,3.23,.033,96);
+  for(const radius of [1.29,1.51,2.43,2.89]) ring(parent,m.display,0,2.14,0,radius,.013,96);
+  radial(parent,96,2.7,(tick,i)=>box(tick,i%8?m.metal:m.amber,0,2.144,0,.03,.02,i%8?.12:.28));
+  radial(parent,12,2.96,(block,i)=>{
+    box(block,m.gun,0,1.65,0,.49,.64,.43,.055);
+    box(block,i%3?m.display:m.amber,0,1.78,.228,.28,.058,.04);
+  });
+  const globe=joint(parent,0,4.28,0);
+  const uniforms={earth:{value:assets.earth},clock:{value:0}};
+  const material=new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      varying vec2 tex;
+      varying float facing;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        facing=dot(normalMatrix*normal,normalize(-p.xyz));
+        tex=uv;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`
+      uniform sampler2D earth;
+      uniform float clock;
+      varying vec2 tex;
+      varying float facing;
+      void main(){
+        vec3 rgb=texture2D(earth,tex).rgb;
+        float land=1.-smoothstep(.035,.21,rgb.b-rgb.r);
+        vec2 grid=abs(fract(tex*vec2(36.,18.)+.5)-.5);
+        float line=1.-smoothstep(.009,.037,min(grid.x,grid.y));
+        float scan=.5+.5*sin(tex.y*500.-clock*3.);
+        float rim=pow(1.-max(0.,facing),2.6);
+        vec3 hue=mix(vec3(.006,.055,.096),vec3(.084,.62,.74),land);
+        vec3 signal=hue*(.5+.5*scan)+vec3(.09,.48,.65)*(line*.6+rim*2.);
+        gl_FragColor=vec4(signal,.81);
+      }`
+  });
+  mesh(globe,new T.SphereGeometry(1.42,80,56),material);
+  const orbitTracks=[];
+  for(let i=0;i<3;i++) {
+    const pivot=joint(parent,0,4.28,0);
+    pivot.rotation.z=[.24,-.42,.79][i];
+    pivot.rotation.x=.21*i;
+    const orbit=joint(pivot);
+    ring(orbit,i===1?m.amber:m.display,0,0,0,1.72+i*.11,.007,96);
+    ball(orbit,i===1?m.amber:m.blue,1.72+i*.11,0,0,.052);
+    orbitTracks.push(orbit);
+  }
+  const light=new T.PointLight(0x50cafb,1.65,9.5,1.5);
+  light.position.set(0,3.51,0);
+  parent.add(light);
+  updates.push(t=>{
+    uniforms.clock.value=t;
+    globe.rotation.y=-1.89+t*.085;
+    globe.rotation.z=.16;
+    globe.visible=state.lights;
+    light.intensity=state.lights?1.38+.17*Math.sin(t*1.84):0;
+    orbitTracks.forEach((orbit,i)=>{orbit.rotation.y=t*(.66-.13*i)+2.7*i;});
+  });
+}
+
+function serviceInfrastructure() {
+  const m=mats;
+  const plant=group(scene);
+  // The liquid feed clears the rover lane and descends inside the pad perimeter.
+  for(let i=0;i<3;i++) {
+    const z=-20.8-i*.77;
+    cable(plant,[[7,4.2,z],[16,4.2,z],[19,5.8,z],[22,7.72,z],[36.8,7.72,z],[38.6,6.3,z],[39,.8,z],[44,.76,z]],.24,i===1?m.bronze:m.metal);
+  }
+  for(const x of [20,38.4]) {
+    truss(plant,x,-21.5,7.06,1.22,4,m.gun);
+    box(plant,m.metal,x,7.16,-21.5,1.72,.49,3.05);
+    box(plant,m.amber,x,7.17,-19.94,.74,.11,.09);
+  }
+  for(let i=0;i<13;i++) {
+    const x=21.75+i*1.22;
+    box(plant,m.dark,x,7.42,-21.55,.16,.14,2.59);
+    for(const side of [-1,1]) box(plant,m.gun,x,7.72,-21.55+side*1.06,.16,.78,.12);
+  }
+  // Closed-loop surface plumbing, instrument bays and insulated runs.
+  for(const [x,z,length,angle] of [[-54,-8,18,-.19],[-70,-3,18,.21],[73,-18,17,-.33],[81,-18,20,-.51],[-44,31,16,-1.58],[18,60,24,1.48]]) {
+    const network=group(plant,x,0,z);
+    network.rotation.y=angle;
+    for(let i=0;i<3;i++) {
+      const pipeX=(i-1)*.63;
+      const end=length*.5;
+      cable(network,[[pipeX,-.28,-end],[pipeX,.78,-end+.48],[pipeX,.83,-end+2],[pipeX,.83,0],[pipeX,.83,end-2],[pipeX,.78,end-.48],[pipeX,-.28,end]],.21,i===1?m.bronze:m.silver);
+      for(let j=-end+2;j<end-1;j+=3.45) tube(network,m.dark,pipeX,.84,j,.26,.26,.22,10).rotation.x=Math.PI/2;
+    }
+    for(let j=-length/2+2;j<length/2-1;j+=3.45) box(network,m.gun,0,.34,j,2.28,.68,.47);
+    box(network,m.panel,0,.86,0,2.76,1.7,1.55,.19);
+    box(network,m.dark,0,1.71,0,2.53,.19,1.37);
+    for(let j=0;j<6;j++) box(network,m.metal,(j-2.5)*.34,1.84,0,.14,.13,1.18);
+    land.stamp(x,z,3.4,length*.64,'ao',.74,-angle);
+  }
+  for(const [x,z,a] of [[-59,37,.18],[-80,-34,.19],[-41,59,.38],[21,36,-.33],[71,9,.12],[92,-13,-.51],[-20,-60,.05]]) {
+    const bay=group(plant,x,0,z);
+    bay.rotation.y=a;
+    box(bay,m.dark,0,.21,0,6.84,.42,4.74);
+    for(let i=0;i<3;i++){
+      const px=i*2.07-2.07;
+      box(bay,i===1?m.bone:m.panel,px,1.52,0,1.96,2.33,3.66,.16);
+      box(bay,m.gun,px,1.44,1.82,1.66,1.86,.18,.07);
+      box(bay,m.amber,px,2.13,1.92,1.11,.089,.06);
+      for(let j=0;j<5;j++) box(bay,m.metal,px,.77+j*.232,1.95,1.32,.073,.19);
+      tube(bay,m.gun,px,2.8,0,.65,.7,.26,16);
+      ring(bay,m.metal,px,2.98,0,.53,.05,18);
+    }
+    land.stamp(x,z,6.1,4.87);
+  }
+  const gallery=group(plant,-13,0,-20);
+  radial(gallery,40,23.1,(section,i)=>{
+    box(section,m.dark,0,10.54,1.14,3.07,.66,.57);
+    for(let j=0;j<5;j++) box(section,m.metal,(j-2)*.48,10.52,1.48,.16,.59,.25);
+    if(i%5!==0) {
+      box(section,m.gun,0,3.49,4.65,3.02,1.64,1.04);
+      for(let j=0;j<5;j++) box(section,m.metal,0,2.96+j*.25,5.28,2.69,.077,.36);
+    }
+    if(i%2===0) {
+      box(section,m.panel,0,19.92,-2.56,2.19,.79,1.34).rotation.x=.36;
+      box(section,m.dark,0,20.31,-2.47,1.8,.16,1.06).rotation.x=.36;
+      for(let j=0;j<6;j++) box(section,m.metal,(j-2.5)*.267,20.43,-2.42,.12,.14,1.05).rotation.x=.36;
+    }
+  });
+  ring(gallery,m.gun,0,12.09,0,22.41,.15,96);
+  ring(gallery,m.metal,0,11.82,0,22.61,.095,96);
+  for(const [x,z,r] of [[-49,17,16.5],[-78,8,11]]) {
+    const hub=group(plant,x,0,z);
+    radial(hub,24,r+.97,(panel,i)=>{
+      if(i%3===0) return;
+      box(panel,m.dark,0,1.08,.52,1.98,1.34,.87,.11);
+      box(panel,m.metal,0,1.17,1.02,1.67,.89,.14);
+      for(let n=0;n<4;n++) box(panel,m.gun,0,.92+n*.18,1.15,1.45,.074,.2);
+    });
+  }
+  seal(plant);
+  // Rows of buried power and water services change the surface's wear and colour.
+  const ctx=land.ctx;
+  ctx.save();
+  for(const [x,z,w,h] of [[-13,11,16,6],[53,21,26,7],[0,38,24,5],[-6,64,21,7],[74,-9,11,6]]) {
+    ctx.fillStyle='#00000055';
+    ctx.fillRect(x-w/2,z-h/2,w,h);
+    ctx.strokeStyle='#00000062';
+    ctx.lineWidth=.17;
+    for(let k=0;k<=w;k+=2.35) ctx.strokeRect(x-w/2+k,z-h/2,2.21,h);
+    for(const side of [-1,1]) {
+      ctx.fillStyle='#00000073';
+      for(let k=0;k<w-1;k+=2) ctx.fillRect(x-w/2+k,z+(h*.5-.28)*side,1.22,.23);
+    }
+  }
+  ctx.restore();
+  land.uniforms.imprint.value.needsUpdate=true;
+}
+
+function hydroponicBeds(crown,radius) {
+  const m=mats;
+  const leafMap=paint(128,256,(ctx,w,h)=>{
+    const gradient=ctx.createLinearGradient(0,0,0,h);
+    gradient.addColorStop(0,'#f7ffc7');
+    gradient.addColorStop(.6,'#c6dfb6');
+    gradient.addColorStop(1,'#586d49');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#ecffc9b5';
+    ctx.lineWidth=2.3;
+    ctx.beginPath();
+    ctx.moveTo(64,256);
+    ctx.lineTo(64,8);
+    ctx.stroke();
+    for(const side of [-1,1]) for(let i=0;i<12;i++) {
+      const y=242-17.6*i;
+      ctx.lineWidth=1.3;
+      ctx.strokeStyle='#feffce67';
+      ctx.beginPath();
+      ctx.moveTo(64,y);
+      ctx.bezierCurveTo(64+side*23,y-7,64+side*43,y-17,64+side*62,y-36);
+      ctx.stroke();
+    }
+  });
+  function leafGeometry(across,along) {
+    const leafShape=new T.PlaneGeometry(.33,.76,across,along);
+    const p=leafShape.attributes.position;
+    for(let i=0;i<p.count;i++) {
+      const h=p.getY(i)+.38;
+      const u=h/.76;
+      const r=p.getX(i)/.165;
+      const x=p.getX(i)*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.43)*(.74+u*.53);
+      const ripple=.021*r*r*Math.sin(u*26+r);
+      p.setXYZ(i,x+.034*u*u,h*(.98-.24*u)+ripple,.46*u*u+Math.abs(x)*.4+ripple);
+    }
+    leafShape.computeVertexNormals();
+    return leafShape;
+  }
+  const leafMat=pbr(0xffffff,.02,.71,{map:leafMap,side:T.DoubleSide,emissiveMap:leafMap});
+  const greenery=new T.InstancedMesh(leafGeometry(4,9),leafMat,7*2*15*7);
+  greenery.castShadow=greenery.receiveShadow=true;
+  const leaf=new T.Object3D();
+  let index=0;
+  for(let row=-3;row<=3;row++) {
+    const px=row*radius*.213;
+    const length=Math.sqrt(radius*radius-px*px)*1.43;
+    box(crown,m.gun,px,.62,0,radius*.17,1.23,length);
+    box(crown,m.dark,px,1.19,0,radius*.157,.24,length-.34);
+    for(let j=0;j<15;j++) for(const side of [-1,1]) {
+      const z=length*((j+.5)/15-.5);
+      const x=px+side*.37;
+      tube(crown,m.bone,x,1.29,z,.252,.226,.14,16);
+      tube(crown,m.green,x,1.362,z,.211,.21,.02,16);
+      const size=random(.56,1.1);
+      for(let k=0;k<7;k++) {
+        leaf.position.set(x,1.32,z);
+        leaf.rotation.set(random(-.41,.56),k*2.39+random(-.42,.42),random(-.22,.22),'YXZ');
+        leaf.scale.set(size,random(.66,1.17)*size,size);
+        leaf.updateMatrix();
+        greenery.setMatrixAt(index,leaf.matrix);
+        greenery.setColorAt(index++,color([0x72a447,0x648c32,0x4b8330,0x95b959,0x8eae42][Math.floor(random(0,5))]));
+      }
+    }
+    for(const side of [-1,1]) {
+      box(crown,m.metal,px+side*.87,1.22,0,.13,.17,length);
+      beam(crown,m.bronze,[px+side*.77,1.34,-length*.49],[px+side*.77,1.34,length*.49],.043);
+      beam(crown,m.metal,[px,.6,side*(length/2-.42)],[px,3.41,side*(length/2-.42)],.064);
+      box(crown,m.gun,px,2.92,side*(length/2-.42),.67,.24,.22);
+    }
+    box(crown,m.gun,px,3.42,0,.33,.13,length);
+    box(crown,m.grow,px,3.34,0,.22,.049,length);
+    box(crown,m.bronze,px,.46,length*.5,.91,.18,.25);
+    placard(crown,'BIO  0'+(row+4),px,.89,length*.5+.013,1.24,.39);
+  }
+  const distant=new T.InstancedMesh(leafGeometry(2,3),leafMat,greenery.count);
+  distant.instanceMatrix=greenery.instanceMatrix;
+  distant.instanceColor=greenery.instanceColor;
+  distant.receiveShadow=distant.castShadow=true;
+  const crop=new T.LOD();
+  crop.addLevel(greenery,0);
+  crop.addLevel(distant,58);
+  crown.add(crop);
+  const scanner=joint(crown,0,2.84,0);
+  box(scanner,m.panel,0,0,0,15.85,.12,.2);
+  for(let row=-3;row<=3;row++) {
+    const x=row*radius*.213;
+    box(scanner,m.dark,x,-.07,0,.87,.24,.42,.06);
+    box(scanner,m.mint,x,-.2,0,.65,.039,.16);
+    box(scanner,m.bone,x,.079,0,.78,.056,.33);
+    for(let i=-2;i<=2;i++) box(scanner,m.metal,x+i*.128,-.02,.213,.067,.055,.013);
+    for(const side of [-1,1]) {
+      tube(scanner,m.dark,x+side*.27,-.198,.1,.071,.085,.076,12);
+      ball(scanner,m.blue,x+side*.27,-.24,.1,.048,.031,.048);
+    }
+  }
+  seal(scanner);
+  for(const side of [-1,1]) {
+    beam(crown,m.metal,[side*7.77,2.84,-5.8],[side*7.77,2.84,5.8],.08);
+    for(const z of [-5.8,5.8]) beam(crown,m.gun,[side*7.77,.03,z],[side*7.77,2.84,z],.11);
+  }
+  const leafTint=color(0x8ed246);
+  let scanTime=0;
+  updates.push((t,dt)=>{
+    if(state.grow) scanTime+=dt;
+    scanner.position.z=Math.sin(scanTime*.239)*5.36;
+    leafMat.emissive.copy(leafTint).multiplyScalar(state.grow ? .083 : .002);
+  });
+}
+
+// Surface operations. Motion is expressed in metres per simulation second.
+const dustCount=720;
+const grains=[];
+let dustPoints;
+function buildDust() {
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(dustCount*3),3));
+  geo.setAttribute('energy',new T.BufferAttribute(new Float32Array(dustCount),1));
+  dustPoints=new T.Points(geo,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      attribute float energy;
+      varying float alpha;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        alpha=energy;
+        gl_Position=projectionMatrix*p;
+        gl_PointSize=clamp(360./max(1.,-p.z),1.,16.);
+      }`,
+    fragmentShader:`
+      varying float alpha;
+      void main(){
+        float d=length(gl_PointCoord-.5);
+        gl_FragColor=vec4(.54,.52,.49,alpha*(1.-smoothstep(.0,.49,d)));
+      }`
+  }));
+  dustPoints.frustumCulled=false;
+  scene.add(dustPoints);
+  updates.push((t,dt)=>{
+    if(state.storm && dt>0) eject(random(-85,85),.05,random(-69,84),4,.08,1.32,2.41);
+    const {position,energy}=geo.attributes;
+    let remaining=0;
+    for(const p of grains) {
+      p.vy-=1.62*dt;
+      p.x+=dt*p.vx;
+      p.y+=dt*p.vy;
+      p.z+=dt*p.vz;
+      if(p.y<=0) continue;
+      grains[remaining]=p;
+      position.setXYZ(remaining,p.x,p.y,p.z);
+      energy.setX(remaining,Math.min(.36,p.y*.58));
+      remaining++;
+    }
+    grains.length=remaining;
+    geo.setDrawRange(0,remaining);
+    position.needsUpdate=energy.needsUpdate=true;
+  });
+}
+function eject(x,y,z,count,minSpeed,maxSpeed,lift) {
+  for(let i=0;i<count && grains.length<dustCount;i++) {
+    const a=random(0,TAU), velocity=random(minSpeed,maxSpeed);
+    grains.push({x,y,z,vx:Math.cos(a)*velocity,vz:Math.sin(a)*velocity,vy:random(.16,lift)});
+  }
+}
+function container(parent,x,y,z,w,h,d,finish) {
+  const m=mats, load=group(parent,x,y,z);
+  box(load,finish,0,0,0,w,h,d,.09);
+  for(const side of [-1,1]) {
+    for(let k=0;k<10;k++) box(load,finish,side*(w*.5+.042),0,(k-4.5)*d*.092,.14,h*.92,d*.036);
+    for(const top of [-1,1]) {
+      box(load,m.dark,side*w*.49,top*h*.48,0,.15,.15,d+.06);
+      box(load,m.metal,0,top*h*.48,side*d*.5,w+.13,.15,.13);
+      box(load,m.gun,side*w*.47,0,top*d*.5,.14,h,.13);
+    }
+    box(load,m.silver,side*w*.22,0,d*.5+.03,.063,h*.88,.08);
+    box(load,m.bone,side*(w*.5+.13),0,d*.29,.05,.64,.9);
+  }
+  return load;
+}
+function wheelAssembly() {
+  const m=mats, tire=new T.Group();
+  tube(tire,m.tyre,0,0,0,.864,.864,.63,32).rotation.z=Math.PI/2;
+  for(let i=0;i<24;i++) {
+    const a=i*TAU/24;
+    const cleat=box(tire,m.dark,0,.864*Math.cos(a),.864*Math.sin(a),.68,.093,.114);
+    cleat.rotation.order='XYZ';
+    cleat.rotation.x=a;
+    cleat.rotation.y=i%2?.14:-.14;
+  }
+  tube(tire,m.metal,0,0,0,.57,.57,.72,24).rotation.z=Math.PI/2;
+  tube(tire,m.gun,0,0,0,.421,.421,.76,24).rotation.z=Math.PI/2;
+  tube(tire,m.bronze,0,0,0,.20,.20,.83,16).rotation.z=Math.PI/2;
+  for(let i=0;i<8;i++) tube(tire,m.silver,0,.32*Math.cos(i*TAU/8),.32*Math.sin(i*TAU/8),.04,.04,.81,6).rotation.z=Math.PI/2;
+  return seal(tire);
+}
+function rover(index,prototype) {
+  const unit=group(scene),m=mats;
+  const wheels=[];
+  box(unit,m.gun,0,1.26,0,2.84,.88,6.72,.22);
+  box(unit,m.shell,0,1.98,0,3.03,.91,7.26,.34);
+  box(unit,m.shell,0,2.95,1.97,3.22,2.38,3.28,.49);
+  cabHardware(unit,false);
+  box(unit,m.glass,0,3.35,2.21,3.34,1.32,3.17,.41);
+  box(unit,m.panel,0,4.01,1.97,3.46,.31,3.28,.145);
+  box(unit,m.gun,0,4.26,1.48,2.5,.2,1.66,.08);
+  box(unit,m.dark,0,1.55,3.75,3.42,.45,.47,.12);
+  box(unit,m.orange,0,2.56,3.54,3.15,.31,.26);
+  placard(unit,'RV  0'+(index+1),0,2.16,3.72,1.64,.55);
+  for(const side of [-1,1]) {
+    box(unit,m.red,1.26*side,1.66,-3.649,.47,.15,.12);
+    box(unit,m.metal,side*1.47,3.34,3.53,.17,1.39,.18).rotation.z=.13*side;
+    box(unit,m.orange,side*1.58,2.58,2.07,.2,.28,2.65);
+    box(unit,m.metal,side*1.57,1.99,.67,.32,1.4,.26);
+    tube(unit,m.dark,side*1.12,4.91,.71,.038,.058,1.72,8);
+    box(unit,m.amber,side*1.37,4.29,2.74,.4,.17,.21);
+    for(const z of [-2.6,0,2.6]) {
+      const wheel=prototype.clone();
+      wheel.userData.joint=true;
+      wheel.position.set(1.67*side,.91,z);
+      unit.add(wheel);
+      wheels.push(wheel);
+      beam(unit,m.metal,[side*.91,1.57,z-.69],[side*1.6,.91,z],.13);
+      beam(unit,m.dark,[side*.91,1.57,z+.69],[side*1.6,.91,z],.15);
+      box(unit,m.panel,side*1.66,1.98,z,.93,.19,1.79,.084);
+    }
+  }
+  if(index%2===0) {
+    container(unit,0,3.3,-1.62,2.84,1.79,3.67,index?m.bone:m.orange);
+  } else {
+    for(const side of [-1,1]) {
+      tube(unit,m.panel,side*.72,3.14,-1.65,.66,.66,3.51,16).rotation.x=Math.PI/2;
+      for(const z of [-2.96,-.32]) ring(unit,m.gun,side*.72,3.14,z,.69,.11,16).rotation.x=0;
+    }
+  }
+  const eye=joint(unit,0,4.7,1.66);
+  tube(unit,m.metal,0,4.54,1.66,.11,.16,.5,12);
+  box(eye,m.dark,0,0,0,.78,.49,.63,.14);
+  ball(eye,m.blue,0,0,.28,.124);
+  seal(eye);
+  seal(unit);
+  const item=actor(unit,'六轮巡视车 '+(index+1),'RV-0'+(index+1)+'  /  SURFACE','独立轮组跨过碎石路基，桅杆相机左右扫查。后甲板可装载标准货箱或低温气瓶。',2.18,17,
+    ()=>state.patrol?'沿补给线巡视':'已停车待命');
+  return {unit,wheels,eye,item};
+}
+function driveConvoy(road) {
+  const model=wheelAssembly();
+  const length=road.getLength();
+  const trucks=[];
+  for(let i=0;i<4;i++) {
+    const vehicle=rover(i,model);
+    let position=[.182,.129,.483,.754][i]*length;
+    let speed=3.6;
+    let trail=0;
+    updates.push((t,dt)=>{
+      speed=lerp(speed,state.patrol?3.72:0,1-Math.exp(-dt*2.6));
+      position=(position+speed*dt)%length;
+      const u=position/length;
+      const tangent=road.getTangentAt(u);
+      const p=road.getPointAt(u);
+      vehicle.unit.position.copy(p);
+      land.uniforms.rovers.value[i].set(p.x,p.z,tangent.x,tangent.z);
+      vehicle.unit.rotation.y=Math.atan2(tangent.x,tangent.z);
+      vehicle.eye.rotation.y=Math.sin(t*1.27+i)*1.19;
+      vehicle.wheels.forEach((wheel,k)=>{
+        wheel.rotation.x+=dt*speed/.91;
+        wheel.position.y=.91+.027*Math.sin(position*3.1+k);
+      });
+      trail+=dt*speed;
+      if(trail>.54 && state.dust) {
+        trail=0;
+        eject(p.x-tangent.x*2.92,.18,p.z-tangent.z*2.92,3,.2,1.28,.78);
+      }
+    });
+    trucks.push(vehicle);
+  }
+  return trucks;
+}
+
+const oreDelivery={batches:0,unloading:false};
+
+// Each telescopic sleeve seats on one hopper while the train is at rest.
+function loadingLine(track,stop,spacing,count) {
+  const m=mats, frame=group(scene);
+  const heads=[];
+  let previous;
+  for(let i=0;i<count;i++) {
+    const u=stop-spacing*(i+1);
+    const p=track.getPointAt(u), tangent=track.getTangentAt(u);
+    const bay=group(frame,p.x,0,p.z);
+    bay.rotation.y=Math.atan2(tangent.x,tangent.z);
+    const feed=[p.x+tangent.z*3.9,8.64,p.z-tangent.x*3.9];
+    if(previous) beam(frame,m.panel,previous,feed,.49);
+    previous=feed;
+    if(i===2 || i===4) {
+      truss(bay,3.9,0,8.38,.85,5,m.gun);
+      box(bay,m.dark,3.9,.57,0,1.52,1.13,1.94);
+    }
+    box(bay,m.dark,1.87,8.59,0,4.86,.7,1.19,.1);
+    box(bay,m.orange,3.89,8.61,0,1.29,1.39,1.37,.13);
+    box(bay,m.amber,2.31,8.51,.62,1.68,.09,.048);
+    tube(bay,m.gun,0,8.12,0,.98,.7,1.3,16);
+    const head=joint(bay,0,7.88,0);
+    for(let k=0;k<4;k++) tube(head,k%2?m.panel:m.dark,0,-.11-k*.16,0,.69,.7,.18,16);
+    tube(head,m.bronze,0,-.71,0,.76,.8,.21,16);
+    ring(head,m.mint,0,-.84,0,.74,.029,16);
+    seal(head);
+    const hose=tube(bay,m.metal,0,7.94,0,.57,.57,1,12);
+    hose.userData.joint=true;
+    heads.push({head,hose});
+  }
+  seal(frame);
+  return heads;
+}
+
+function mineRail() {
+  const m=mats, rail=group(scene);
+  const track=new T.CatmullRomCurve3(Array.from({length:48},(_,i)=>{
+    const a=i*TAU/48;
+    return V(Math.sin(a)*117,2.27,Math.cos(a)*79);
+  }),true);
+  track.arcLengthDivisions=800;
+  const length=track.getLength();
+  for(let i=0;i<240;i++) {
+    const p=track.getPointAt(i/240), v=track.getTangentAt(i/240);
+    const span=group(rail,p.x,p.y,p.z);
+    span.rotation.y=Math.atan2(v.x,v.z);
+    const step=length/240+.058;
+    box(span,m.dark,0,0,0,3.12,.64,step);
+    for(const side of [-1,1]) {
+      box(span,m.metal,side*1.24,.41,0,.22,.22,step);
+      box(span,m.gun,side*1.53,-.25,0,.27,.34,step);
+      if(i%3===0) box(span,i%6?m.amber:m.blue,side*1.68,-.18,0,.082,.12,.94);
+    }
+    if(i%4===0) {
+      box(span,m.panel,0,-1.38,0,2.33,2.6,1.5);
+      box(span,m.gun,0,-.69,0,3.46,.55,2.02);
+      box(span,m.dark,0,-2.08,0,3.49,.58,2.33);
+      land.stamp(p.x,p.z,3.66,2.88);
+    }
+  }
+  seal(rail);
+  const cars=[], loads=[];
+  const oreShape=new T.DodecahedronGeometry(.35,0);
+  const oreMat=pbr(0xa8a49f,.07,.86,{map:assets.rock,normalMap:assets.rockNormal});
+  const spacing=7.46;
+  let position=length-.5;
+  let hold=0;
+  for(let i=0;i<6;i++) {
+    const car=group(scene);
+    box(car,m.carbon,0,.68,0,3.2,.47,7.08,.15);
+    for(const side of [-1,1]) {
+      box(car,m.gun,side*1.47,.91,0,.43,.83,6.79,.09);
+      for(let k=0;k<6;k++) box(car,m.metal,side*1.7,.93,(k-2.5)*1.03,.17,.26,.61);
+    }
+    if(i===0) {
+      box(car,m.shell,0,2.41,0,3.38,2.65,6.86,.52);
+      cabHardware(car,true);
+      box(car,m.glass,0,3.17,1.78,3.51,1.18,3.41,.42);
+      box(car,m.pearl,0,3.76,1.65,3.47,.29,3.59,.13);
+      box(car,m.orange,0,2.29,0,3.46,.52,6.68,.21);
+      for(const side of [-1,1]) box(car,m.red,side*1.12,1.8,-3.45,.56,.24,.14);
+      for(let k=0;k<9;k++) box(car,m.gun,0,3.8,-.5-k*.31,2.58,.21,.16);
+      for(const side of [-1,1]) placard(car,'TRQ  06',side*1.75,2.84,-1.32,2.73,.69,true).rotation.y=side*Math.PI/2;
+    } else {
+      box(car,m.dark,0,1.66,0,3.45,1.31,6.61);
+      for(const side of [-1,1]) {
+        box(car,i%3?m.bronze:m.panel,side*1.76,2.03,0,.19,1.85,6.68).rotation.z=-.15*side;
+        box(car,m.metal,side*1.91,2.99,0,.22,.22,6.86);
+        box(car,m.gun,0,2.13,side*3.3,3.79,1.67,.21);
+        for(let k=0;k<7;k++) box(car,m.gun,side*1.87,2.07,(k-3)*1.02,.16,1.79,.13).rotation.z=-side*.15;
+        box(car,m.amber,side*1.83,1.29,2.78,.15,.19,.38);
+      }
+      const ore=joint(car);
+      for(let k=0;k<110;k++) {
+        const x=random(-1.42,1.42),z=random(-2.88,2.88);
+        const stone=mesh(ore,oreShape,oreMat,x,2.78-.23*Math.abs(x)+random(-.26,.29),z);
+        stone.scale.setScalar(random(.68,1.67));
+        stone.rotation.set(random(),random(),random());
+      }
+      ore.visible=false;
+      loads.push(seal(ore));
+    }
+    seal(car);
+    actor(car,i?'矿料车厢 '+i:'静海矿运列车','ORE  /  RAIL 06','六节编组把月壤运往处理区。车厢按轨道弧长保持间距，抵达货站后停车交接。',2,20,()=>(hold>0?'停靠装卸':'环线运行')+' · 载荷 '+Math.round(fill*100)+'%');
+    cars.push(car);
+  }
+  let nextStop=length*.061;
+  const velocity=6.8;
+  const station=group(scene,30,0,76.37);
+  station.rotation.y=.174;
+  for(const side of [-1,1]) {
+    truss(station,side*5.6,0,9.11,1.17,4);
+    box(station,m.orange,side*5.6,7.6,0,1.4,1.1,2.5);
+  }
+  station.rotation.y+=Math.PI/2;
+  box(station,m.gun,0,9.16,0,13.38,.83,3.1);
+  box(station,m.amber,0,8.7,1.57,9.96,.14,.11);
+  placard(station,'ORE / 06',0,9.32,1.59,5.16,.79);
+  for(const side of [-1,1]) {
+    box(station,m.panel,side*5.6,1.23,0,1.72,2.46,2.14,.14);
+    box(station,m.gun,side*5.6,2.51,0,1.85,.29,2.35);
+    box(station,m.white,side*2.96,8.59,0,1.52,.16,1.67);
+  }
+  seal(station);
+  const north=station.clone();
+  north.position.set(-30,0,-76.37);
+  north.rotation.y+=Math.PI;
+  scene.add(north);
+  const outfeed=loadingLine(track,nextStop/length,spacing/length,loads.length);
+  const intake=loadingLine(track,nextStop/length+.5,spacing/length,loads.length);
+  let filling=true;
+  let fill=0;
+  updates.push((t,dt)=>{
+    if(hold>0) {
+      hold=Math.max(0,hold-dt);
+      const elapsed=5-hold;
+      const bays=filling ? outfeed : intake;
+      fill=0;
+      for(let i=0;i<loads.length;i++) {
+        const {head,hose}=bays[i];
+        const shift=i*.14;
+        const drop=1.51*(smooth(shift,.79+shift,elapsed)-smooth(3.51+shift,4.38+shift,elapsed));
+        head.position.y=7.88-drop;
+        hose.position.y=7.94-.5*drop;
+        hose.scale.y=.56+drop;
+        const progress=smooth(.81+shift,3.42+shift,elapsed);
+        const content=filling ? progress : 1-progress;
+        loads[i].position.y=lerp(-1.42,.11,content);
+        loads[i].visible=content>.012;
+        fill+=content/loads.length;
+      }
+      if(hold===0 && !filling) {
+        oreDelivery.unloading=false;
+        oreDelivery.batches++;
+      }
+    }
+    else {
+      const remaining=(length+nextStop-position)%length;
+      const travel=Math.min(remaining,dt*Math.min(velocity,1.21+remaining*.51));
+      position=(position+travel)%length;
+      if(remaining-travel<.015) {
+        hold=5;
+        filling=nextStop<length*.5;
+        oreDelivery.unloading=!filling;
+        nextStop=(nextStop+length*.5)%length;
+        announce(filling?'矿运列车 · 装入月壤':'制氧站 · 接收月壤','ORE 06  /  TRANSFER');
+      }
+    }
+    cars.forEach((car,i)=>{
+      const u=(position-i*spacing+length)%length;
+      car.position.copy(track.getPointAt(u/length));
+      const v=track.getTangentAt(u/length);
+      car.rotation.y=Math.atan2(v.x,v.z);
+    });
+  });
+  return cars[0];
+}
+
+function cargoCrane() {
+  const yard=group(scene,50,0,58), m=mats;
+  box(yard,m.gun,0,.22,0,29,.44,13.5);
+  for(const side of [-1,1]) {
+    truss(yard,side*12.28,0,10.55,1.88,5,m.gold);
+    box(yard,m.dark,side*12.28,.64,0,2.9,.62,6.21);
+    box(yard,m.orange,side*12.28,9.94,0,2.65,2.5,3.6,.19);
+    box(yard,m.gold,0,11.25,side*1.24,28.35,1.37,.53);
+    box(yard,m.metal,0,11.99,side*1.24,28.47,.13,.67);
+    beacon(yard,side*13.6,12.33,1.24);
+    for(let i=0;i<6;i++) {
+      const x=i*4.53-11.25;
+      container(yard,x,1.65,side*4.53,3.89,2.41,2.95,[m.panel,m.bronze,m.gun,m.bone][(i+(side>0?2:0))%4]);
+    }
+  }
+  const trolley=joint(yard,0,10.3,0);
+  box(trolley,m.dark,0,.51,0,3.5,1.71,3.6,.21);
+  box(trolley,m.gold,0,.51,1.79,3.69,1.42,.34);
+  box(trolley,m.white,0,-.31,1.64,2.41,.13,.22);
+  const lift=joint(trolley);
+  box(lift,m.orange,0,0,0,4.21,.56,2.6,.14);
+  container(lift,0,-1.49,0,3.89,2.42,2.87,m.bone);
+  const cables=[];
+  for(const side of [-1,1]) for(const z of [-.78,.78]) {
+    const wire=tube(trolley,m.tyre,side*1.32,-2,z,.047,.047,1,8);
+    wire.userData.joint=true;
+    cables.push(wire);
+  }
+  seal(lift);
+  seal(trolley);
+  seal(yard);
+  land.stamp(50,58,22,9);
+  let phase='';
+  updates.push(t=>{
+    const phaseTime=t%28;
+    const leg=phaseTime%14;
+    const fraction=smooth(3.4,10.6,leg);
+    trolley.position.x=(phaseTime<14?1:-1)*lerp(-8.9,8.9,fraction);
+    const drop=lerp(7.16,2.08,smooth(.62,3.43,leg)-smooth(10.59,13.48,leg));
+    lift.position.y=-drop;
+    for(const cable of cables) {
+      cable.position.y=-drop*.5;
+      cable.scale.y=drop;
+    }
+    phase=leg<.62?'锁箱':leg<3.4?'起升':leg<10.6?'横移':'下降';
+  });
+  site(yard,'货运龙门吊','GANTRY  /  04','卷扬机先收绳起升，待集装箱高出堆场后再沿桥架横移，到位后减速放下。',6.3,43,null,()=>phase);
+}
+
+const serviceBench={operatorZ:31.72,handwheelZ:32.405,handwheelY:2.11};
+function valveAngle(t,index,side) {
+  return .89*Math.sin(t*1.87+index*1.38+side*.79);
+}
+
+// Solve the two-link arm against the moving pin on the handwheel.
+function turnValve(arm,t,index,side) {
+  const swing=valveAngle(t,index,side);
+  const dx=side*(.56-.14*Math.cos(swing)-.415);
+  const dz=serviceBench.handwheelZ-serviceBench.operatorZ+.14*Math.sin(swing);
+  const dy=serviceBench.handwheelY-(.38+1.06+.495);
+  const reach=Math.hypot(dx,dy,dz);
+  const upper=.439, lower=.429;
+  const bend=Math.acos(clamp((reach*reach-upper*upper-lower*lower)/(2*upper*lower),-1,1));
+  const shoulder=Math.atan2(-Math.hypot(dx,dz),-dy)-Math.atan2(lower*Math.sin(bend),upper+lower*Math.cos(bend));
+  arm.shoulder.rotation.set(shoulder,Math.atan2(dx,dz),0,'YXZ');
+  arm.elbow.rotation.x=bend;
+}
+
+function serviceRobot(index,inside=false) {
+  const m=mats, robot=new T.LOD();
+  scene.add(robot);
+  const suit=index%4===0?m.orange:m.pearl;
+  const near=new T.Group(), distant=new T.Group();
+  robot.addLevel(near,0);
+  robot.addLevel(distant,88);
+  // At a distance of 88 m a wrist occupies just a few pixels.
+  box(distant,suit,0,1.36,0,.68,.72,.47,.14);
+  box(distant,m.dark,0,1.16,-.07,.78,.26,.56);
+  tube(distant,suit,0,2,0,.256,.31,.51,10);
+  box(distant,m.dark,0,2.01,.214,.55,.24,.19);
+  box(distant,m.blue,0,2.04,.319,.27,.068,.05);
+  const silhouettes=[];
+  for(const side of [-1,1]) {
+    const arm=joint(distant,.41*side,1.56,0);
+    const leg=joint(distant,.18*side,1,0);
+    box(arm,suit,0,-.38,0,.24,.8,.24);
+    box(leg,suit,0,-.45,0,.245,.91,.26);
+    box(leg,m.dark,0,-.91,.07,.26,.16,.44);
+    silhouettes.push({arm,leg});
+  }
+  seal(distant);
+  const body=joint(near,0,1.06,0);
+  box(body,m.dark,0,.05,0,.53,.46,.41,.12);
+  box(body,suit,0,.37,0,.66,.58,.48,.16);
+  box(body,m.gun,0,.38,-.25,.54,.69,.33,.09);
+  box(body,m.dark,0,.49,.231,.42,.21,.056,.027);
+  box(body,m.blue,-.077,.49,.267,.18,.042,.015);
+  tube(body,m.metal,0,.7,0,.17,.19,.21,14);
+  const head=joint(body,0,.94,0);
+  ball(head,suit,0,0,0,.30,.29,.29);
+  box(head,m.carbon,0,.022,.167,.55,.258,.25,.118);
+  for(const sign of [-1,1]) {
+    tube(head,m.gun,sign*.28,.012,0,.123,.123,.091,14).rotation.z=Math.PI/2;
+    ball(head,m.glass,sign*.117,.026,.283,.092,.095,.048);
+    ball(head,sign===1?m.blue:m.amber,sign*.117,.026,.319,.036);
+  }
+  const arms=[],legs=[];
+  for(const side of [-1,1]) {
+    const shoulder=joint(body,side*.415,.495,0);
+    ball(shoulder,m.gun,0,0,0,.14);
+    tube(shoulder,suit,0,-.215,0,.137,.101,.32,12);
+    const elbow=joint(shoulder,0,-.439,0);
+    ball(elbow,m.dark,0,0,0,.126);
+    tube(elbow,m.panel,0,-.212,0,.115,.097,.32,12);
+    for(const sign of [-1,1]) box(elbow,m.gun,sign*.06,-.429,.03,.071,.164,.151,.03);
+    arms.push({shoulder,elbow});
+    const hip=joint(near,side*.184,.99,0);
+    tube(hip,m.dark,0,-.212,0,.145,.126,.41,12);
+    box(hip,suit,0,-.228,.073,.248,.355,.22,.081);
+    const knee=joint(hip,0,-.439,0);
+    ball(knee,m.gun,0,0,0,.146);
+    tube(knee,suit,0,-.208,0,.134,.11,.332,12);
+    box(knee,m.dark,0,-.428,.06,.274,.179,.47,.067);
+    legs.push({hip,knee});
+  }
+  dressRobot(body,head,arms,legs);
+  for(const {elbow,shoulder} of arms) {seal(elbow);seal(shoulder);}
+  for(const {knee,hip} of legs) {seal(knee);seal(hip);}
+  seal(head);seal(body);
+  if(inside) robot.scale.setScalar(1.03);
+  let role='巡检';
+  const data=actor(robot,'检修单元 '+String(index+1).padStart(2,'0'),'MRO  /  '+String(index+1).padStart(2,'0'),
+    '双目相机先确认目标，肩、肘与腕部依次就位。交班后回到感应底座充电。',1.21,6.85,()=>role);
+  let greetUntil=-1;
+  data.greet=()=>{greetUntil=state.time+2.8;};
+  function pose(t,duty,walk) {
+    role=duty;
+    const step=Math.sin(t*4.85+index);
+    const greeting=t<greetUntil;
+    body.position.y=1.06+.044*Math.abs(step)*walk;
+    body.rotation.x=walk*.087;
+    head.rotation.y=greeting?0:Math.sin(t*1.37+index)*.47;
+    head.rotation.x=.13+.15*Math.sin(t*1.13+index);
+    for(let i=0;i<2;i++) {
+      const amount=walk*(i?1:-1)*step;
+      legs[i].hip.rotation.x=.38*amount-.08;
+      legs[i].knee.rotation.x=.13+.4*Math.max(0,amount);
+      const work=duty==='操作终端';
+      arms[i].shoulder.rotation.x=work?-.9+.24*Math.sin(t*2.7+i):-.1-.38*amount;
+      arms[i].elbow.rotation.x=work?-.73+.15*Math.sin(t*3+i):-.29;
+      if(duty==='校准阀组') turnValve(arms[i],t,index,i?1:-1);
+      if(i===0 && greeting) {
+        arms[i].shoulder.rotation.set(-2.47,0,0);
+        arms[i].elbow.rotation.x=-.23;
+        arms[i].elbow.rotation.z=Math.sin(t*8)*.47;
+        role='收到呼叫';
+      } else arms[i].elbow.rotation.z=0;
+      silhouettes[i].arm.rotation.x=arms[i].shoulder.rotation.x+.39*arms[i].elbow.rotation.x;
+      silhouettes[i].leg.rotation.x=legs[i].hip.rotation.x;
+    }
+  }
+  return {robot,pose};
+}
+function maintenance() {
+  const station=group(scene,2,0,28), m=mats;
+  box(station,m.dark,0,.17,0,22,.34,13,.15);
+  for(let i=0;i<12;i++) box(station,m.gun,0,.35,-5.61+i*1.03,21.8,.05,.94);
+  box(station,m.shell,0,2.51,-5.92,21.6,4.32,.94,.26);
+  box(station,m.gun,0,4.76,-4.38,22.43,.55,4.39,.22);
+  box(station,m.white,0,4.41,-2.31,20,.13,.13);
+  placard(station,'MRO  /  08',0,4.74,-2.16,5.21,.52);
+  for(let i=0;i<5;i++) {
+    const x=i*4.12-8.24;
+    for(const side of [-1,1]) {
+      const px=x+side*1.45;
+      cable(station,[[px,3.54,-4.84],[px+.19,2.6,-4.67],[px-.09,1.1,-4.5],[px,1,-4.13],[px,.59,-3.49]],.045,m.tyre);
+      for(let j=0;j<4;j++) box(station,m.metal,px,1.02+j*.64,-4.95,.19,.11,.33);
+      box(station,m.orange,px,2.82,-4.98,.14,.41,.24);
+    }
+    placard(station,'R–0'+(i+1),x,3.94,-5.39,1.24,.37);
+    box(station,m.dark,x,2.07,-5.43,3.47,3.3,.4,.12);
+    box(station,m.panel,x,1.42,-5.09,1.26,1.86,.44,.1);
+    box(station,m.mint,x,3.48,-5.16,1.86,.085,.1);
+    for(const side of [-1,1]) box(station,m.metal,x+side*.99,1.61,-5.13,.16,1.87,.46);
+    tube(station,m.metal,x,.44,-4.12,1.09,1.21,.16,20);
+    ring(station,m.blue,x,.54,-4.12,1.03,.029,24);
+    const unit=serviceRobot(i);
+    updates.push(t=>{
+      const cycle=(t+i*6)%34;
+      const motion=smooth(6,13,cycle)-smooth(21,28,cycle);
+      const travel=(cycle>=6 && cycle<13)||(cycle>=21 && cycle<28);
+      unit.robot.position.set(2+x,.52-.14*motion,23.88+motion*6.77);
+      unit.robot.rotation.y=Math.PI*(smooth(19.5,21,cycle)-smooth(29,30.5,cycle));
+      unit.pose(t,travel?'巡视':motion<.1?'底座充电':'检查管线',travel?1:0);
+    });
+  }
+  for(let i=0;i<4;i++) {
+    const a=i*TAU/4+.29;
+    const unit=serviceRobot(5+i,true);
+    unit.robot.position.set(-49+Math.sin(a)*7.48,2.94,17+Math.cos(a)*7.48);
+    unit.robot.rotation.y=a;
+    updates.push(t=>unit.pose(t,'操作终端',0));
+  }
+  for(let i=0;i<3;i++) {
+    const unit=serviceRobot(9+i);
+    const x=-4.7+i*6.6;
+    box(station,m.panel,x,1.08,4.76,3.45,1.38,1.52,.16);
+    box(station,m.dark,x,1.74,4.76,3.62,.15,1.64,.059);
+    placard(station,'O₂    /    '+(i+1),x,.97,5.535,1.18,.36);
+    for(const side of [-1,1]) {
+      for(let j=0;j<7;j++) box(station,m.gun,x+side*1.13,.69+j*.11,5.537,.67,.056,.051);
+      cable(station,[[x+side*.55,1.45,5.48],[x+side*.63,1.01,5.77],[x+side*.34,.56,5.95],[x,.42,5.7]],.033,side>0?m.bronze:m.dark);
+    }
+    for(const side of [-1,1]) {
+      const xValve=x+side*.56;
+      const zValve=serviceBench.handwheelZ-station.position.z;
+      tube(station,m.gun,xValve,1.87,zValve,.21,.26,.18,16);
+      tube(station,m.bronze,xValve,1.99,zValve,.097,.097,.22,12);
+      const valve=joint(station,xValve,serviceBench.handwheelY,zValve);
+      ring(valve,m.orange,0,0,0,.184,.028,24);
+      tube(valve,m.metal,0,.01,0,.063,.062,.091,6);
+      tube(valve,m.gun,-side*.14,.031,0,.038,.041,.097,10);
+      for(let k=0;k<3;k++) {
+        const angle=k*TAU/3;
+        beam(valve,m.orange,[0,0,0],[.18*Math.sin(angle),0,.18*Math.cos(angle)],.023);
+      }
+      seal(valve);
+      updates.push(t=>{valve.rotation.y=side*valveAngle(t,9+i,side);});
+      cable(station,[[xValve,1.9,zValve],[xValve,1.91,4.91],[x+side*.68,1.91,5.08],[x+side*1.35,1.91,5.08],[x+side*1.41,1.76,5.03]],.057,m.bronze);
+      for(let k=0;k<5;k++) {
+        box(station,m.gun,x+side*1.27,1.855,4.19+k*.147,.57,.072,.1);
+      }
+      for(const offset of [-.19,.19]) tube(station,m.silver,xValve+offset,1.844,4.81,.046,.046,.054,6);
+    }
+    box(station,m.gun,x,1.87,5.09,.79,.22,.5,.051);
+    box(station,m.carbon,x,2.031,5.06,.74,.19,.39,.048).rotation.x=.39;
+    for(let j=0;j<6;j++) box(station,j===5?m.amber:m.mint,x-.252+j*.101,2.159,5.107,.066,.029,.09).rotation.x=.39;
+    unit.robot.position.set(2+x,.38,serviceBench.operatorZ);
+    updates.push(t=>unit.pose(t,'校准阀组',0));
+  }
+  const workLight=new T.PointLight(0xd1eafa,1.23,8.6,1.65);
+  workLight.position.set(1.36,4.35,5.29);
+  station.add(workLight);
+  updates.push(()=>{workLight.intensity=state.lights?1.23:0;});
+  land.stamp(2,28,16,9);
+  land.stamp(2,31,14,8,'cool',.78);
+  seal(station);
+  site(station,'机器人维护港','MRO  /  08','五个充电位按班次放行检修单元。外侧操作台负责检查气路，穹顶内的伙伴同步值班。',2.4,29);
+  return station;
+}
+
+function miningArm() {
+  const m=mats, digger=group(scene,-28,0,61);
+  const base=joint(digger,0,2.1,0);
+  for (const s of [-1,1]) {
+    box(digger,m.tyre,s*1.91,.95,0,1.22,1.83,6.52,.51);
+    for(let j=0;j<7;j++) tube(digger,m.gun,s*2.53,.95,-2.54+j*.84,.51,.51,.12,16).rotation.z=Math.PI/2;
+  }
+  tube(digger,m.metal,0,1.93,0,2.48,2.74,.57,24);
+  box(base,m.orange,0,1.01,-.58,4.42,2.15,4.76,.42);
+  box(base,m.dark,1.11,2.27,-.31,1.91,1.11,2.52,.22);
+  const boom=joint(base,0,1.92,1.18);
+  box(boom,m.gold,0,0,3.2,1.14,1.04,6.7,.22);
+  beam(boom,m.metal,[0,.71,.01],[0,.83,5.48],.18);
+  const stick=joint(boom,0,0,6.4);
+  tube(stick,m.gun,0,0,0,.75,.75,1.6,16).rotation.z=Math.PI/2;
+  box(stick,m.orange,0,0,2.97,.82,.83,6.03,.26);
+  beam(stick,m.metal,[0,.69,.05],[0,.69,4.85],.14);
+  const bucket=joint(stick,0,0,5.96);
+  box(bucket,m.gun,0,-.22,.44,2.83,1.47,1.82,.31);
+  for(let i=0;i<6;i++) box(bucket,m.metal,(i-2.5)*.44,-1,.91,.25,.75,.51);
+  seal(digger);seal(base);seal(boom);seal(stick);seal(bucket);
+  const tip=V();
+  updates.push((t,dt)=>{
+    const phase=(t%13)/13;
+    const grab=smooth(.01,.16,phase)-smooth(.21,.36,phase);
+    const drop=smooth(.52,.65,phase)-smooth(.72,.94,phase);
+    base.rotation.y=.68+1.44*(smooth(.26,.5,phase)-smooth(.73,.99,phase));
+    boom.rotation.x=-.84+.592*grab+.2*drop;
+    stick.rotation.x=1.67-.54*grab;
+    bucket.rotation.x=-.36-.73*grab+.78*drop;
+    if((grab>.95 || drop>.92) && dt>0 && state.dust) {
+      bucket.getWorldPosition(tip);
+      eject(tip.x,Math.max(.18,tip.y-.41),tip.z,2,.3,1.4,.89);
+    }
+  });
+  actor(digger,'月壤采掘机','EX-02  /  MINING','动臂抬升后回转，铲斗在卸料端翻转。月壤颗粒沿弹道落回地面。',3.7,25,()=>'采样与回转');
+  return digger;
+}
+function surveyDrones() {
+  const m=mats;
+  for(let i=0;i<8;i++) {
+    const drone=group(scene);
+    box(drone,m.shell,0,0,0,1.62,.82,1.65,.28);
+    box(drone,m.dark,0,.06,.74,1.28,.5,.31,.14);
+    ball(drone,m.blue,0,.06,.91,.13);
+    for(const side of [-1,1]) {
+      box(drone,m.gun,side*1.04,0,0,.71,.31,1.04,.12);
+      for(const z of [-.58,.58]) {
+        tube(drone,m.metal,side*1.26,0,z,.31,.37,.59,12);
+        tube(drone,m.blue,side*1.26,-.32,z,.28,.29,.071,12);
+      }
+      box(drone,side>0?m.red:m.mint,side*1.57,.05,.42,.13,.12,.3);
+    }
+    if(i%2) box(drone,m.bronze,0,-.72,0,1.24,.81,1.12,.11);
+    seal(drone);
+    actor(drone,i%2?'轻载运输机':'巡检无人机','UAV  /  0'+(i+1),'四只定向喷口调整姿态，沿设备外围检查天线、储罐与廊桥。',0,9,()=>'相对高度 '+drone.position.y.toFixed(1)+' m');
+    updates.push(t=>{
+      const a=t*(.117+i*.009)+i*2.17;
+      const x=i%2?44:-49;
+      drone.position.set(x+Math.sin(a)*26,16+5*Math.cos(a*2)+i*.75,16+Math.cos(a)*23);
+      drone.rotation.set(.07*Math.sin(2*a),a+Math.PI/2,-.11*Math.sin(a),'YXZ');
+    });
+  }
+}
+function buildOperations(road) {
+  buildDust();
+  cargoCrane();
+  const trucks=driveConvoy(road);
+  const crew=maintenance();
+  const excavator=miningArm();
+  surveyDrones();
+  freight=mineRail();
+  return {trucks,crew,excavator};
+}
+
+// Shared pressure-cab fittings for the freight locomotive and the six-wheel carrier.
+function cabHardware(root,isRail) {
+  const m=mats;
+  const cab=group(root,0,isRail?-.15:0,isRail?-.29:0);
+  for(const side of [-1,1]) {
+    // Window seals, handholds, running boards, skid protection and electrical raceways.
+    box(cab,m.gun,side*1.55,3.39,3.61,.16,1.28,.23).rotation.z=side*.088;
+    box(cab,m.silver,side*1.67,3.32,2.94,.13,1.24,.15).rotation.x=.21;
+    box(cab,m.dark,side*1.693,3.39,1.01,.16,1.27,.17);
+    box(cab,m.gun,side*1.68,2.79,2.09,.18,.14,2.67);
+    box(cab,m.dark,side*1.695,3.9,2.15,.19,.15,2.57);
+    box(cab,m.bone,side*1.69,3.16,1.21,.19,.76,.44,.08);
+    box(cab,m.orange,side*1.79,3.16,1.21,.06,.31,.45);
+    box(cab,m.panel,side*1.618,2.27,2.09,.17,.49,1.84);
+    for(let i=0;i<3;i++) {
+      box(cab,m.dark,side*1.706,2.13+i*.109,1.79,.052,.045,.85);
+      box(cab,m.metal,side*1.706,2.13+i*.109,2.48,.064,.046,.34);
+    }
+    const handle=side*1.86;
+    beam(cab,m.metal,[handle,2.02,.69],[handle,3.72,.69],.036);
+    for(const y of [2,2.86,3.74]) beam(cab,m.gun,[side*1.57,y,.69],[handle,y,.69],.046);
+    box(cab,m.dark,side*1.19,2.12,3.695,.87,.54,.24,.091);
+    for(const x of [.995,1.34]) {
+      tube(cab,m.metal,side*x,2.12,3.86,.151,.151,.12,12).rotation.x=Math.PI/2;
+      tube(cab,m.white,side*x,2.12,3.93,.105,.105,.042,12).rotation.x=Math.PI/2;
+    }
+    box(cab,m.gun,side*1.5,1.65,3.88,.51,.48,.28,.063);
+    for(const x of [1.34,1.52,1.7]) box(cab,m.gold,side*x,1.67,4.035,.071,.39,.041).rotation.z=-.43;
+    beam(cab,m.metal,[side*1.64,1.38,3.84],[side*1.64,1.38,3.08],.073);
+    box(cab,m.amber,side*1.7,3.96,3.12,.16,.082,.31);
+    box(cab,m.silver,side*1.08,4.18,2.87,.14,.14,1.36);
+    for(let j=0;j<4;j++) {
+      box(cab,m.dark,side*(.59+j*.17),4.18,2.24,.064,.12,.51);
+    }
+    if(isRail) {
+      for(let j=0;j<8;j++) {
+        box(cab,m.dark,side*1.725,2.01,-2.65+j*.355,.1,.36,.13);
+        box(cab,m.metal,side*1.71,3.64,-2.63+j*.356,.093,.21,.18);
+      }
+      beam(cab,m.metal,[side*1.87,1.31,-2.9],[side*1.87,1.31,.67],.065);
+      box(cab,m.orange,side*1.73,2.43,-1.14,.13,.13,3.41);
+    }
+  }
+  box(cab,m.gun,0,3.37,3.78,.14,1.21,.18);
+  box(cab,m.metal,0,2.74,3.73,3.01,.12,.19);
+  box(cab,m.dark,0,3.96,3.61,3.08,.17,.53,.071);
+  box(cab,m.panel,0,4.09,3.61,2.98,.124,.58);
+  for(let k=0;k<8;k++) box(cab,m.gun,0,1.48+k*.041,3.985,1.53,.021,.08);
+  if(isRail) {
+    box(cab,m.panel,0,4.06,1.83,3.48,.15,3.34,.07);
+    box(cab,m.gun,0,4.19,1.51,2.77,.24,1.45,.1);
+    for(let k=0;k<6;k++) box(cab,m.metal,0,4.34,.99+k*.201,2.34,.087,.093);
+    box(cab,m.gun,0,2.07,3.63,3.27,.64,.3,.11);
+    placard(cab,'OR  /  06',0,2.1,3.81,1.52,.53);
+    box(cab,m.dark,0,1.46,3.72,3.51,.62,.54,.14);
+    for(const side of [-1,1]) box(cab,m.blue,side*1.2,4.22,2.76,.36,.12,.14);
+  }
+}
+function cable(parent,points,diameter,mat) {
+  const curve=new T.CatmullRomCurve3(points.map(point=>V(...point)));
+  return mesh(parent,new T.TubeGeometry(curve,points.length*3,diameter,6,false),mat);
+}
+function dressRobot(body,head,arms,legs) {
+  const m=mats;
+  for(const side of [-1,1]) {
+    box(body,m.metal,side*.238,.4,.182,.055,.41,.11);
+    tube(body,m.gun,side*.174,.42,-.432,.061,.061,.508,10);
+    box(head,m.dark,side*.138,.243,-.012,.093,.045,.216);
+    tube(head,m.metal,side*.335,.011,0,.092,.092,.033,16).rotation.z=Math.PI/2;
+    tube(head,m.gun,side*.356,.011,0,.058,.059,.025,6).rotation.z=Math.PI/2;
+    ring(head,m.metal,side*.117,.026,.314,.079,.012,16).rotation.x=0;
+    ring(head,m.gun,side*.117,.026,.329,.055,.009,16).rotation.x=0;
+    box(head,m.orange,side*.193,-.131,.197,.073,.022,.049);
+    for(let k=0;k<4;k++) box(head,m.gun,side*(.038+k*.033),.176,.217,.015,.038,.022);
+    for(let j=0;j<3;j++) box(body,m.gun,.056*side,.203+j*.048,.242,.079,.018,.026);
+  }
+  for(const {shoulder,elbow} of arms) {
+    tube(shoulder,m.gun,0,-.18,0,.146,.141,.066,12);
+    tube(elbow,m.orange,0,-.163,0,.121,.124,.049,12);
+    box(elbow,m.dark,0,-.256,.092,.127,.14,.043,.019);
+    tube(elbow,m.metal,0,-.37,0,.085,.093,.045,10);
+  }
+  for(const {hip,knee} of legs) {
+    box(hip,m.gun,0,-.22,.178,.127,.142,.056,.02);
+    tube(knee,m.metal,0,-.291,0,.123,.12,.052,12);
+    box(knee,m.gun,0,-.406,.208,.244,.113,.132,.028);
+  }
+}
+
+// A vertical transfer vehicle, articulated umbilicals and independent orbital traffic.
+function plume(parent,x,y,z,radius,length) {
+  const shape=new T.CylinderGeometry(radius*.84, radius*1.57,length,32,1,true);
+  shape.translate(0,-length*.5,0);
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+    uniforms:{clock:{value:0}},
+    vertexShader:`
+      varying vec2 vTex;
+      void main(){
+        vTex=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 vTex;
+      uniform float clock;
+      void main(){
+        float strength=pow(clamp(vTex.y,0.,1.),2.81);
+        float wave=.83+.17*sin(vTex.x*69.+clock*31.+vTex.y*14.);
+        vec3 fire=mix(vec3(.046,.34,1.),vec3(.82,1.06,1.46),pow(strength,1.64));
+        gl_FragColor=vec4(fire*(.7+1.5*strength),strength*wave);
+      }`
+  });
+  const jet=mesh(parent,shape,material,x,y,z);
+  jet.userData.joint=true;
+  updates.push(t => {material.uniforms.clock.value=t;});
+  return jet;
+}
+function runway(parent,radius,code) {
+  const m=mats;
+  tube(parent,m.gun,0,.34,0,radius,radius+1,.68,64);
+  tube(parent,m.dark,0,.77,0,radius-.46,radius-.26,.22,64);
+  const paintMap=paint(1024,1024,(ctx,w,h) => {
+    ctx.translate(w/2,h/2);
+    ctx.fillStyle='#373f46';
+    ctx.fillRect(-512,-512,w,h);
+    for(let i=0;i<14;i++) for(let j=0;j<14;j++) {
+      const value=Math.round(random(65,82));
+      ctx.fillStyle='rgb('+value+','+(value+4)+','+(value+7)+')';
+      ctx.fillRect(i*74-515,j*74-515,72,72);
+    }
+    for(let i=0;i<40000;i++) {
+      ctx.fillStyle=random()<.5?'#15191b23':'#969c972c';
+      ctx.fillRect(random(-512,512),random(-512,512),random(1,5),random(1,5));
+    }
+    ctx.strokeStyle='#dfdccd';
+    ctx.lineWidth=6;
+    for(const radius of [299,443,456]) {
+      ctx.beginPath();
+      ctx.arc(0,0,radius,0,TAU);
+      ctx.stroke();
+    }
+    ctx.fillStyle='#d9a462';
+    for(let i=0;i<80;i++) {
+      ctx.rotate(TAU/80);
+      ctx.fillRect(-11,383,22,42);
+    }
+    ctx.font='bold 135px Arial';
+    ctx.textAlign='center';
+    ctx.fillStyle='#d9d6c8';
+    ctx.fillText(code,0,46);
+  });
+  const surface=mesh(parent,new T.CircleGeometry(radius-.53,72),pbr(0xffffff,.31,.76,{map:paintMap}),0,.895,0);
+  surface.rotation.x=-Math.PI/2;
+  radial(parent,36,radius-.4,(marker,i) => {
+    box(marker,m.metal,0,.82,0,.94,.28,.47);
+    box(marker,i%3===0?m.amber:m.blue,0,1.05,0,.61,.19,.25);
+  });
+  if(!parent.position.y) land.stamp(parent.position.x,parent.position.z,radius*1.55,radius*1.55);
+}
+function launchComplex() {
+  const m=mats;
+  const pad=group(scene,57,0,-32);
+  runway(pad,20,'01');
+  const tower=group(pad,10,0,-4.8);
+  truss(tower,0,0,43,5.6,11,m.metal);
+  box(tower,m.dark,0,19.8,0,2.86,39.6,2.86);
+  for(let i=0;i<12;i++) {
+    box(tower,m.panel,0,i*3.38+1.83,0,3.14,2.98,3.15);
+    box(tower,i%3?m.blue:m.amber,0,i*3.38+2.91,1.61,2.35,.16,.21);
+  }
+  for(const side of [-1,1]) {
+    tube(tower,m.bronze,side*1.77,20.55,2,.19,.19,41.1,12);
+    tube(tower,m.metal,side*2.56,23,-2.56,.098,.098,46,10);
+    beacon(tower,side*2.56,46.5,-2.56,1.55);
+  }
+  const bridges=[];
+  for (const height of [12,26,37]) {
+    box(tower,m.gun,0,height-.65,0,7.3,1.15,6.96);
+    box(tower,m.orange,0,height-.1,0,7.5,.31,7.08);
+    const arm=joint(tower,-2.6,height,1.37);
+    box(arm,m.dark,-2.72,.2,0,5.81,.44,2.56);
+    box(arm,m.bone,-2.72,2,0,5.81,.29,2.42);
+    for(const side of [-1,1]) for(let i=0;i<5;i++) {
+      beam(arm,m.gold,[-1.1*i,.26,side],[-1.1*(i+1),1.94,side],.11);
+      beam(arm,m.gold,[-1.1*i,1.94,side],[-1.1*(i+1),.26,side],.093);
+    }
+    box(arm,m.white,-2.7,.23,1.33,4.8,.11,.08);
+    bridges.push(seal(arm));
+  }
+  for(const side of [-1,1]) {
+    const mast=truss(pad,side*13.8,-10,26,1.5,9,m.gun);
+    tube(mast,m.metal,0,29,0,.048,.13,7,10);
+    beacon(mast,0,32.5,0,1.65);
+  }
+  const ship=joint(pad,0,.91,0);
+  tube(ship,m.carbon,0,5.8,0,4.47,4.86,5.5,48);
+  tube(ship,m.shell,0,19.2,0,4.32,4.58,24.1,64);
+  tube(ship,m.dark,0,32.02,0,4.3,4.33,2.14,64);
+  tube(ship,m.pearl,0,35.1,0,4.03,4.31,4.47,64);
+  tube(ship,m.glass,0,38.18,0,3.77,4.06,1.88,64);
+  tube(ship,m.shell,0,40.21,0,3.15,3.78,2.25,64);
+  tube(ship,m.pearl,0,42.73,0,1.61,3.15,2.81,64);
+  ball(ship,m.gun,0,44.12,0,1.61,.45,1.61);
+  tube(ship,m.dark,0,44.5,0,1.03,1.13,.4,40);
+  for(const h of [6.7,9.3,11,22.2,29.3,31.4,33.2,36.95]) {
+    const r=h>33?4.17:4.68-h*.008;
+    tube(ship,h===29.3 || h===9.3 ? m.orange : m.gun,0,h,0,r,r,h===29.3?1.02:.28,64);
+  }
+  radial(ship,16,4.36,(rib,i) => {
+    box(rib,m.metal,0,17.95,.13,.086,20.7,.13);
+    box(rib,m.dark,0,23.85,.11,1.27,1.62,.16);
+    for(let j=0;j<5;j++) box(rib,m.metal,0,23.23+j*.29,.21,1.14,.084,.09);
+    box(rib,m.panel,0,38.18,-.42,.15,1.92,.24).rotation.x=-.15;
+    if(i%2===0) box(rib,m.blue,0,36.69,-.28,.63,.16,.21);
+  });
+  for(const angle of [-.46,.46,Math.PI-.46,Math.PI+.46]) {
+    const raceway=group(ship);
+    raceway.rotation.y=angle;
+    for(const side of [-1,1]) {
+      tube(raceway,m.metal,side*.23,19,4.58,.098,.128,20.83,12);
+      tube(raceway,m.dark,side*.28,32.7,4.33,.067,.081,6.66,10);
+    }
+    for(let j=0;j<13;j++) box(raceway,m.gun,0,10.22+j*1.52,4.62,.89,.18,.24);
+    for(let j=0;j<8;j++) box(raceway,m.metal,0,5.1+j*.39,4.86,1.12,.09,.12);
+  }
+  radial(ship,32,4.45,(tile,i)=>{
+    box(tile,i%4?m.gun:m.dark,0,7.7,.21,.74,1.14,.12);
+    box(tile,m.metal,0,31.36,-.022,.68,.16,.11);
+    if(i%4===0) box(tile,m.amber,0,10.56,.14,.26,.12,.1);
+  });
+  placard(ship,'T R Q',0,27.07,4.53,3.52,1.31,true);
+  placard(ship,'01',0,18.85,4.53,3.2,1.94,true);
+  const legs=[];
+  for(let i=0;i<4;i++) {
+    const a=(i+.5)*TAU/4;
+    const frame=group(ship);
+    frame.rotation.y=a;
+    tube(frame,m.gun,0,12,4.82,1.16,1.38,15,16);
+    tube(frame,m.shell,0,13.3,4.92,1.16,1.19,11,20);
+    tube(frame,m.orange,0,17.68,4.92,1.21,1.21,.71,20);
+    tube(frame,m.pearl,0,20.46,4.92,.13,1.17,3.15,20);
+    const leg=joint(frame,0,8.3,5.4);
+    beam(leg,m.dark,[0,0,0],[0,-7.81,3.25],.46);
+    beam(leg,m.silver,[0,-4.21,1.81],[0,-8.04,3.32],.32);
+    for(const side of [-1,1]) beam(leg,m.gun,[side*1.07,-3.76,-.61],[0,-7.82,3.25],.22);
+    tube(leg,m.tyre,0,-8.05,3.27,1.02,1.44,.52,12);
+    legs.push(seal(leg));
+  }
+  const engines=joint(ship);
+  const jets=[];
+  radial(engines,6,2.65,engine=>{
+    tube(engine,m.dark,0,2.59,0,.72,1.21,2.56,20);
+    ring(engine,m.metal,0,1.4,0,1.19,.086,24);
+    jets.push(plume(engine,0,1.43,0,1.03,14.8));
+  });
+  const exhaust=new T.PointLight(0x84ccff,0,46,1.75);
+  exhaust.position.y=1.53;
+  ship.add(exhaust);
+  const light=new T.PointLight(0xffb871,0,38,1.6);
+  light.position.set(1,5,1);
+  pad.add(light);
+  seal(engines);
+  seal(ship);
+  seal(pad);
+  const flight={ship,active:false,elapsed:0,stage:'待命',height:0, next:35, launch};
+  function launch(manual=true) {
+    if(!flight.active) {
+      flight.active=true;
+      flight.elapsed=0;
+      flight.stage='撤桥';
+      if(manual && state.paused) pause(false);
+      announce('接驳桥撤离','TRQ 01  /  T−06');
+      if(sound) sound.ping(490);
+    }
+    if(manual) follow(vehicle, true);
+  }
+  const vehicle=actor(ship,'静海一号','TRQ 01  /  ASCENT','四组支腿在离地后折叠，返航时重新放下。垂直运输船在同一个起降坪完成起飞和回收。',19,95,
+    ()=>flight.stage+'  ·  甲板上方 '+Math.round(flight.height)+' m');
+  vehicle.onSelect=()=>launch(true);
+  site(pad,'一号发射场','PAD 01  /  TRANSFER','登船桥分三层撤离，地面灯光确认净空。点击发射场可跟随本次飞行。',18,94,()=>launch(true),()=>flight.stage);
+  land.stamp(57,-21,15,13,'warm',.56);
+  updates.push((t,dt) => {
+    if(!flight.active && state.automatic && t >= flight.next) launch(false);
+    if(flight.active) flight.elapsed+=dt;
+    const s=flight.elapsed;
+    const rising=s>=6 && s<22;
+    const descending=s>=28 && s<48;
+    const power=smooth(4.25,5.88,s)*(1-smooth(17,22,s))+smooth(27,30,s)*(1-smooth(47.95,49,s));
+    const h=285*(smooth(6,22,s)-smooth(28,48,s));
+    if(flight.active) {
+      const phase=s<4.25?'撤桥':s<6?'点火':rising?'升空':s<28?'高空转向':descending?'返航':'接驳';
+      if(phase!==flight.stage) {
+        flight.stage=phase;
+        announce('静海一号 · '+phase,'TRQ 01  /  '+Math.round(h)+' M');
+        if(phase==='点火' && sound) sound.burn();
+      }
+      if(s>=54) {
+        flight.active=false;
+        flight.stage='待命';
+        flight.elapsed=0;
+        flight.next=t+36;
+        announce('飞船已回收','PAD 01  /  SECURED');
+      }
+    }
+    flight.height=h;
+    ship.position.y=.91+h;
+    ship.position.x=Math.sin(smooth(10,42,s)*Math.PI)*38;
+    ship.rotation.y=smooth(13,37,s)*TAU;
+    const retraction=smooth(.1,4.2,s)-smooth(49,54,s);
+    bridges.forEach((arm,i)=>{arm.rotation.y=.45-1.96*Math.pow(retraction,1+i*.22);});
+    legs.forEach(leg=>{leg.rotation.x=smooth(3,56,h)*.58;});
+    jets.forEach((jet,i)=>{
+      jet.visible=power>.012;
+      jet.scale.y=power*(1+Math.sin(t*47+i)*.073);
+    });
+    exhaust.intensity=power*5.7;
+    light.intensity=power*(1-smooth(0,25,h))*8;
+    if(power>.02 && h<17 && dt>0) {
+      eject(57,1.08,-32,Math.ceil(125*dt),.4,15,1.9);
+    }
+  });
+  return flight;
+}
+
+function transport(parent,large=false) {
+  const craft=group(parent),m=mats;
+  // The bow faces +Z. Cruise jets and lift jets have separate duty cycles.
+  box(craft,m.gun,0,0,0,3.24,2.5,10,.93);
+  box(craft,m.shell,0,.52,1.62,3.73,2.48,6.88,.91);
+  box(craft,m.glass,0,.92,4.35,3.27,1.46,2.84,.57);
+  box(craft,m.pearl,0,.28,5.57,3.36,.87,1.7,.32);
+  box(craft,m.dark,0,-.97,.11,2.86,.93,9.8,.24);
+  box(craft,m.metal,0,1.75,-1.92,2.56,.47,5.5,.14);
+  for(let i=0;i<7;i++) box(craft,m.gun,0,2.03,-4.14+i*.53,2.1,.2,.24);
+  for(const side of [-1,1]) {
+    box(craft,m.gun,side*2.88,.16,-1.07,3.11,.71,5.93,.24).rotation.y=-side*.36;
+    box(craft,m.panel,side*3.35,.56,-.74,2.64,.26,3.78,.09).rotation.y=-side*.36;
+    for(let i=0;i<3;i++) {
+      const engineZ=-4.37+i*2.56;
+      tube(craft,i===2?m.pearl:m.panel,side*4.37,.26,engineZ,1,1,2.42,16).rotation.x=Math.PI/2;
+      tube(craft,m.dark,side*4.37,.26,engineZ-.95,1.08,1.08,.48,16).rotation.x=Math.PI/2;
+    }
+    tube(craft,m.dark,side*4.37,.26,-6.14,.91,1.09,1.33,16).rotation.x=Math.PI/2;
+    tube(craft,m.blue,side*4.37,.26,-6.83,.8,.8,.14,16).rotation.x=Math.PI/2;
+    const jet=plume(craft,side*4.37,.26,-6.86,.68,4.82);
+    jet.rotation.x=Math.PI/2;
+    box(craft,m.orange,side*4.37,1.49,-3.86,.24,3.13,2.06).rotation.z=-side*.28;
+    for(let k=0;k<4;k++) box(craft,m.amber,side*1.85,.69,3.28-k*.8,.12,.32,.5);
+    for(const z of [-2.4,3]) {
+      beam(craft,m.metal,[side*1.12,-.58,z],[side*2.32,-2.04,z],.13);
+      box(craft,m.dark,side*2.32,-2.1,z,.77,.24,1.46);
+    }
+    box(craft,side===1?m.red:m.mint,side*5.32,.36,-1.65,.36,.23,.54);
+  }
+  if(large) {
+    for(let i=0;i<6;i++) {
+      const z=-6-i*2.8;
+      box(craft,m.dark,0,.22,z,3.54,2.63,2.93,.29);
+      for(const side of [-1,1]) {
+        box(craft,i%3===1?m.bronze:m.shell,side*1.61,.17,z,2.44,3.44,2.43,.27);
+        beam(craft,m.metal,[side*2.92,-1.74,z-1.22],[side*2.92,1.92,z+1.22],.105);
+        box(craft,m.amber,side*2.92,.21,z,.08,.18,1.54);
+      }
+    }
+    for (const side of [-1,1]) {
+      box(craft,m.gun,side*3,0,-21.92,7,1.4,3);
+      for(let i=0;i<2;i++) {
+        const x=side*(1.54+3.23*i);
+        tube(craft,m.panel,x,0,-22,1.59,1.5,5.8,20).rotation.x=Math.PI/2;
+        tube(craft,m.dark,x,0,-25.3,1.13,1.46,1.53,20).rotation.x=Math.PI/2;
+        tube(craft,m.blue,x,0,-26.1,1.15,1.15,.18,20).rotation.x=Math.PI/2;
+        plume(craft,x,0,-26.23,1.06,9).rotation.x=Math.PI/2;
+      }
+      for(const z of [-19.26,-5.11]) {
+        box(craft,m.gun,side*2.42,0,z,1.38,4.63,.42,.12);
+        tube(craft,m.metal,side*2.76,1.8,z,.62,.62,.98,16).rotation.x=Math.PI/2;
+        tube(craft,m.gold,side*2.76,1.8,z+.53,.49,.49,.13,16).rotation.x=Math.PI/2;
+      }
+      for(let i=0;i<6;i++) {
+        const z=-6-i*2.8;
+        for(const y of [-1.46,1.79]) {
+          box(craft,m.metal,side*2.94,y,z,.22,.18,2.85);
+          box(craft,m.dark,side*2.93,y,z,.35,.42,.31);
+        }
+        box(craft,m.panel,side*1.87,2.04,z,1.88,.38,1.87,.14);
+        for(let j=0;j<4;j++) box(craft,m.gun,side*1.87,2.24,z-.62+j*.38,1.51,.08,.19);
+        tube(craft,m.bone,side*.51,2.23,z,.44,.44,2.65,12).rotation.x=Math.PI/2;
+      }
+      for(let i=0;i<2;i++) {
+        const x=side*(1.54+3.23*i);
+        for(let j=0;j<5;j++) ring(craft,m.metal,x,0,-24.25+.93*j,1.58,.081,24).rotation.x=0;
+        for(const y of [-1.62,1.62]) {
+          box(craft,m.dark,x,y,-21.9,1.05,.31,3.5,.11);
+          box(craft,m.orange,x,y*1.08,-22.94,.85,.14,.69);
+          box(craft,m.blue,x,y*1.06,-20.92,.64,.14,.21);
+        }
+      }
+      // The long radiator spars support two independently hinged solar wings.
+      const wing=joint(craft,side*3.18,.27,-12.68);
+      beam(wing,m.gun,[0,0,0],[side*11.4,0,0],.24);
+      tube(wing,m.bronze,0,0,0,.53,.53,1.58,12).rotation.z=Math.PI/2;
+      for(let i=0;i<3;i++) for(const axis of [-1,1]) {
+        const x=side*(2.77+i*3.49), z=axis*2.78;
+        box(wing,m.metal,x,0,z,3.39,.1,5.33);
+        box(wing,m.solar,x,0,z,3.25,.136,5.14);
+        for(const rib of [-1,0,1]) box(wing,m.silver,x+rib*1.61,.066,z,.047,.054,5.24);
+        beam(wing,m.gun,[x,-.16,0],[x,-.11,z*1.93],.064);
+      }
+      box(wing,side<0?m.red:m.mint,side*11.49,0,0,.24,.17,.3);
+      seal(wing);
+      updates.push(t=>{wing.rotation.x=-.6+Math.sin(.09*t)*.28;});
+      for(const y of [-1,1]) {
+        beam(craft,m.gun,[side*2.87,y*1.61,-18],[side*4.82,y*1.23,-21.42],.21);
+        beam(craft,m.metal,[side*2.67,y*1.66,-19.2],[side*3.67,y*1.48,-21.12],.12);
+      }
+    }
+    antenna(craft,0,2.36,-7.31,.54);
+    const mast=truss(craft,0,-18.38,4.74,.62,6,m.silver);
+    mast.position.y=1.3;
+    beacon(craft,0,6.18,-18.38,.9);
+    for(const z of [-3.9,-17.8]) {
+      tube(craft,m.gun,0,-2.08,z,1.29,1.29,.93,24);
+      tube(craft,m.metal,0,-2.63,z,1.01,1.12,.31,24);
+      ring(craft,m.blue,0,-2.81,z,.89,.034,24);
+    }
+    placard(craft,'KAIS  /  11',0,.39,6.431,2.27,.42);
+  }
+  return seal(craft);
+}
+
+function airTraffic() {
+  const vessels=[];
+  for(let i=0;i<3;i++) {
+    const ship=transport(scene,i===0);
+    ship.scale.setScalar([2.35,.84,1.05][i]);
+    vessels.push(ship);
+    actor(ship,i===0?'远航补给舰':'轨道接驳船','ORBIT  /  0'+(i+1),'分段式货舱沿中央桁架排列，两侧姿态喷口负责航向修正。',0,i===0?127:40,
+      ()=>'相对高度 '+Math.floor(ship.position.y)+' m');
+    if(i===0) ship.userData.actor.focus=V(0,0,-9.4);
+  }
+  const docks=[[-99,23],[32,22]];
+  docks.forEach(([x,z],i) => {
+    const pad=group(scene,x,0,z);
+    runway(pad,10.5,i?'B':'A');
+    seal(pad);
+    site(pad,'转运坪 '+(i?'B':'A'),'HOP  /  0'+(i+1),'货艇在东西两处起降坪间接力，起降时使用垂直喷口。',2,38,()=>jump.dispatch());
+  });
+  const hopper=transport(scene);
+  const freightShip=transport(scene);
+  function liftJets(unit) {
+    const nozzles=[];
+    for(const x of [-3.42,3.42]) for(const z of [-2.67,.48]) {
+      tube(unit,mats.gun,x,-.62,z,.46,.65,.95,16);
+      const jet=plume(unit,x,-1.07,z,.48,3.88);
+      jet.userData.lift=true;
+      nozzles.push(jet);
+    }
+    return (height,throttle) => {
+      for(const child of unit.children) {
+        if(child.material?.isShaderMaterial && !child.userData.lift) child.visible=height>4;
+      }
+      for(const jet of nozzles) {
+        jet.visible=height>.025;
+        jet.scale.y=throttle;
+      }
+    };
+  }
+  const hover=liftJets(hopper), cargoHover=liftJets(freightShip);
+  const transfer={elapsed:0,flying:false,from:1,next:9};
+  const cargo={elapsed:0,flying:false,next:21};
+  function dispatch() {
+    if(transfer.flying) return notice('转运艇正在飞行');
+    transfer.elapsed=0;
+    transfer.flying=true;
+    announce('转运艇离港','HOP  /  '+(transfer.from?'B → A':'A → B'));
+  }
+  function dispatchCargo() {
+    if(cargo.flying) return notice('货船正在执行补给任务');
+    cargo.elapsed=0;
+    cargo.flying=true;
+    announce('货运空港放行','CARGO  /  09');
+  }
+  actor(hopper,'弧光转运艇','HOP  /  RELAY','艇身保持水平，升至建筑上空后再加速，抵达另一端时垂直下降。',0,31,()=>transfer.flying?'转场中':'停靠 '+(transfer.from?'B':'A'));
+  actor(freightShip,'短程货船','CARGO  /  SUPPLY','从北侧空港起飞，沿山口巡回，返回机库顶层停机坪。',0,36,()=>cargo.flying?'执行补给':'停靠空港');
+  const direction=V();
+  updates.push((t,dt)=>{
+    vessels.forEach((ship,i)=>{
+      const rate=[.020,-.045,.031][i];
+      const a=t*rate+[.055,1.41,-1.57][i];
+      const distance=[464,338,516][i];
+      ship.position.set(Math.sin(a)*distance, [134,81,146][i]+Math.sin(a*2)*8, -Math.cos(a)*distance);
+      direction.set(Math.cos(a)*distance,Math.cos(2*a)*16,Math.sin(a)*distance).multiplyScalar(Math.sign(rate)).normalize();
+      ship.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),-.27,'YXZ');
+    });
+    if(!transfer.flying && state.automatic && t>=transfer.next) dispatch();
+    if(!cargo.flying && state.automatic && t>=cargo.next) dispatchCargo();
+    if(transfer.flying) transfer.elapsed+=dt;
+    const s=transfer.elapsed;
+    const h=32*(smooth(0,5.5,s)-smooth(13.5,19,s));
+    const fraction=smooth(3.6,15.4,s);
+    const a=docks[transfer.from], b=docks[1-transfer.from];
+    hopper.position.set(lerp(a[0],b[0],fraction),3.13+h,lerp(a[1],b[1],fraction)+Math.sin(Math.PI*fraction)*18);
+    const turn=smooth(.4,4.7,s)*(1-smooth(14.4,18.7,s));
+    hopper.rotation.y=(transfer.from?-1:1)*(Math.PI/2-.34*Math.cos(Math.PI*fraction))*turn;
+    hopper.rotation.x=-.08*Math.sin(TAU*fraction);
+    hover(h,1.12-.72*smooth(3,26,h));
+    if(h>.02 && h<7.6 && dt>0 && state.dust) {
+      eject(hopper.position.x,.92,hopper.position.z,Math.ceil(dt*66),3,9.2,1.06);
+    }
+    if(s>=19) {
+      transfer.flying=false;
+      transfer.elapsed=0;
+      transfer.from=1-transfer.from;
+      transfer.next=t+17;
+    }
+    if(cargo.flying) cargo.elapsed+=dt;
+    const u=smooth(0,32,cargo.elapsed);
+    const arc=Math.sin(Math.PI*u);
+    freightShip.position.set(cargoPort.x+Math.sin(TAU*u)*65,13.34+arc*54,cargoPort.z-arc*94);
+    const tangent=Math.atan2(130*Math.cos(TAU*u),-94*Math.cos(Math.PI*u));
+    const align=smooth(0,.06,u)*(1-smooth(.94,1,u));
+    freightShip.rotation.y=lerp(Math.PI*.54,tangent,align);
+    cargoHover(arc*54,1.12-.72*smooth(3,26,arc*54));
+    if(cargo.elapsed>=32) {
+      cargo.elapsed=0;
+      cargo.flying=false;
+      cargo.next=t+34;
+    }
+  });
+  return {dispatch,dispatchCargo,hopper,freightShip,vessels};
+}
+
+
+const view = {target:V(),yaw:.19,pitch:.086,distance:190,follow:null,move:null,number:1};
+let current = null;
+let tourClock = 0;
+let tourIndex = 0;
+let nightLast = false;
+const shots = new Map([
+  [1,['基地全景','MARE TRANQUILLITATIS',.19,.064,177,[0,20,0],'bOverview']],
+  [2,['发射场','ASCENT  /  PAD 01',-.48,.116,99,[57,20,-32],'bPad']],
+  [3,['指挥环','COMMAND  /  TRQ-1',.54,.171,81,[-13,18,-20],'bTower']],
+  [4,['栖居穹顶','HABITAT  /  02',-.12,.219,49,[-49,7,17],'bHabitat']],
+  [5,['矿运列车','FREIGHT  /  06',-.91,.263,22,null,'bFreight']],
+  [6,['联合科研区','RESEARCH  /  04',-.57,.37,66,[-69,5,-18],'bExpansion']],
+  [7,['机器人维护港','ROBOTICS  /  08',.4,.147,23,[2,2.17,28],'bLife']],
+  [8,['月面车队','SURFACE  /  01',1.04,.314,18,null,'bRover']],
+  [9,['穹顶内部','HABITAT  /  INTERIOR',.22,.256,13.52,[-49,5.85,17],'bInside']],
+  [0,['垂直俯瞰','TRQ-1  /  SURVEY',.004,1.528,325,[0,0,0],'bSurvey']],
+  ['v',['水培温室','BIO  /  HYDROPONICS',.018,.047,8.11,[-76.97,4.75,7],'bBotany']],
+  ['k',['远航补给舰','ORBIT  /  01',.42,.205,115,null,'bSupply']],
+  ['u',['阀组检修','MRO  /  UNIT 11',-.69,.287,3.88,[3.9,2.10,31.94],'bValve']],
+  ['y',['货运龙门吊','LOGISTICS  /  04',.54,.369,35,[50,5.42,58],'bYard']]
+]);
+const tourShots=[1,'k',5,2,8,'y',7,'u',4,9,'v',6,3,0];
+function setViewName(name,code) {
+  byId('viewName').textContent=name;
+  byId('viewCode').textContent=code;
+}
+function updateButtons() {
+  for(const el of document.querySelectorAll('[data-flag]')) {
+    el.setAttribute('aria-pressed', String(state[el.dataset.flag]));
+  }
+  byId('bTour').setAttribute('aria-pressed',String(state.tour));
+  for(const [key,shot] of shots) byId(shot[6]).classList.toggle('active',key===view.number);
+}
+function stopCamera() {
+  if(view.follow && !view.move) {
+    const offset=camera.position.clone().sub(view.target);
+    const framing=clamp(Math.pow(1.18/camera.aspect,.52),1,1.54);
+    view.yaw=Math.atan2(offset.x,offset.z);
+    view.pitch=Math.asin(offset.y/offset.length());
+    view.distance=offset.length()/framing;
+  }
+  view.follow=null;
+  view.move=null;
+  state.tour=false;
+  state.orbit=false;
+  updateButtons();
+}
+function fly(target,yaw,pitch,distance,immediate=false) {
+  if(immediate) {
+    view.target.copy(target);
+    Object.assign(view,{yaw,pitch,distance,move:null});
+    return;
+  }
+  const delta=yaw-view.yaw;
+  view.move={from:view.target.clone(),target,origin:view.yaw,yaw:view.yaw+Math.atan2(Math.sin(delta),Math.cos(delta)),
+    startPitch:view.pitch,pitch,startDistance:view.distance,distance,elapsed:0};
+}
+function actorPosition(item) {
+  if(item.focus) {
+    item.obj.updateWorldMatrix(true,false);
+    return item.obj.localToWorld(item.focus.clone());
+  }
+  const pos=item.anchor?item.anchor.clone():item.obj.getWorldPosition(V());
+  pos.y+=item.height;
+  return pos;
+}
+function closeInspection() {
+  current=null;
+  byId('inspect').hidden=true;
+}
+function inspect(item) {
+  current=item;
+  byId('insName').textContent=item.label;
+  byId('insEn').textContent=item.code;
+  byId('insDesc').textContent=item.description;
+  byId('insStat').hidden=!item.status;
+  byId('inspect').hidden=false;
+}
+function trackingHeading(item,offset) {
+  if(item.obj===jump.vessels[0]) {
+    const {x,z}=item.obj.position;
+    return Math.atan2(x,z)+offset;
+  }
+  return item.obj.rotation.y+offset;
+}
+function preset(number,immediate=false,fromTour=false) {
+  const cut=['k','v','u',9].includes(number) || ['k','v',9].includes(view.number);
+  if(!fromTour) stopCamera();
+  closeInspection();
+  closeMenus();
+  const [title,code,yaw,pitch,distance,coords]=shots.get(number);
+  view.number=number;
+  const subjects={5:freight.userData.actor,8:life.trucks[0].item,k:jump.vessels[0].userData.actor};
+  if(fromTour && number===2 && state.automatic) {
+    if(!flight.active) flight.launch(false);
+    subjects[2]=flight.ship.userData.actor;
+  }
+  view.follow=subjects[number] || null;
+  const target=view.follow?actorPosition(view.follow):V(...coords);
+  const heading=view.follow && number!==2 ? trackingHeading(view.follow,yaw) : yaw;
+  if(cut && !immediate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.animate([{opacity:.08},{opacity:1}],{duration:380,easing:'ease-out'});
+  }
+  fly(target,heading,pitch,distance,immediate || cut);
+  setViewName(title,code);
+  updateButtons();
+}
+function follow(item,ascent=false) {
+  stopCamera();
+  view.number=-1;
+  view.follow=item;
+  const target=actorPosition(item);
+  const direction=item.obj.getWorldDirection(V());
+  const yaw=ascent?-.64:Math.atan2(direction.x,direction.z)+(item.code.startsWith('RV-')?1.04:-.84);
+  fly(target,yaw,ascent ? .098 : .28,item.distance);
+  setViewName(item.label,item.code);
+  updateButtons();
+  inspect(item);
+  if(item.greet) item.greet();
+}
+// Raise the tracking crane over the tank farm, maintenance dock and northern hangar.
+function trackingPitch() {
+  if(!view.follow) return 0;
+  const {x,z}=view.target;
+  if(view.follow.code.startsWith('ORE')) {
+    return .64*smooth(42,18,Math.hypot(x+44,z+73));
+  }
+  if(view.follow.code.startsWith('RV-')) {
+    const tanks=smooth(31,14,Math.hypot(x-83,z-21));
+    const dock=smooth(28,12,Math.hypot(x+3,z-15));
+    const bridge=smooth(20,7,Math.hypot(x-34,z+21));
+    const tower=smooth(18,7,Math.hypot(x-83,z+46));
+    return Math.max(tanks*.84,dock*.51,bridge*.72,tower*.39);
+  }
+  return 0;
+}
+function placeCamera(dt) {
+  if(state.tour && !state.paused) {
+    tourClock+=dt;
+    const duration=view.number===2 && view.follow ? 18 : 11;
+    if(tourClock>=duration) {
+      tourClock-=duration;
+      tourIndex=(tourIndex+1)%tourShots.length;
+      preset(tourShots[tourIndex],true,true);
+    }
+    if(!view.follow && view.number!=='v') view.yaw+=dt*(view.number===1 ? .0075 : .021);
+    view.distance*=Math.exp(-dt*(view.number===1 ? .005 : .013));
+  }
+  if(state.orbit && !state.paused) view.yaw+=dt*.047;
+  const dest=view.follow?actorPosition(view.follow):null;
+  if(view.move) {
+    const move=view.move;
+    move.elapsed+=dt;
+    const k=smooth(0,1.36,move.elapsed);
+    view.yaw=lerp(move.origin,move.yaw,k);
+    view.pitch=lerp(move.startPitch,move.pitch,k);
+    view.distance=lerp(move.startDistance,move.distance,k);
+    view.target.lerpVectors(move.from,dest || move.target,k);
+    if(k===1) view.move=null;
+  } else if(dest) {
+    view.target.copy(dest);
+  }
+  if(view.follow && !view.move && view.number!==2 && shots.has(view.number)) {
+    const desiredYaw=trackingHeading(view.follow,shots.get(view.number)[2]);
+    const delta=desiredYaw-view.yaw;
+    view.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*3.75));
+  }
+  const aspect=innerWidth/innerHeight;
+  const interior=view.number===9 || view.number==='v';
+  const framing=interior ? 1 : clamp(Math.pow(1.18/aspect,.52),1,1.54);
+  // Aim back towards the pad as the vehicle clears its tower.
+  const ascending=view.follow?.obj===flight.ship;
+  const lift=ascending ? smooth(0,175,flight.height) : 0;
+  const pitch=Math.min(1.56,view.pitch+lift*.78+trackingPitch());
+  const yaw=view.yaw+lift*2.69;
+  const d=view.distance*framing*(1+lift*.38), cp=Math.cos(pitch);
+  camera.position.set(view.target.x+d*cp*Math.sin(yaw),view.target.y+d*Math.sin(pitch),view.target.z+d*cp*Math.cos(yaw));
+  camera.position.y=Math.max(camera.position.y,land.elevation(camera.position.x,camera.position.z)+.78);
+  camera.lookAt(view.target);
+  camera.updateMatrixWorld();
+}
+function resize() {
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=clamp(38+(1.25-camera.aspect)*21,38,60);
+  camera.updateProjectionMatrix();
+  optics.resize();
+}
+
+let toastTimer=0;
+function notice(message) {
+  clearTimeout(toastTimer);
+  const toast=byId('toast');
+  toast.textContent=message;
+  toast.hidden=false;
+  toastTimer=setTimeout(()=>{toast.hidden=true;},2400);
+}
+function announce(text,code) {
+  lastEvent=text;
+  lastEventAt=state.time;
+  byId('mission').textContent=text;
+  byId('telemetry').textContent=code;
+}
+const icons={
+  camera:'M3 6h5l2-3h4l2 3h5v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  tour:'M4 5l6 3v12l-6-3z M10 8l6-3 5 3v12l-5-3-6 3 M16 5v12',
+  moon:'M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5',
+  rocket:'M9 16l-1-4C12 5 16 3 21 3c0 5-2 9-9 13z M9 11L4 12l-2 4 6 0 M13 15l-1 5-4 2v-6 M5 19l-2 2 M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  pause:'M8 5v14 M16 5v14',play:'M7 4l13 8-13 8z',
+  settings:'M3 6h5m4 0h9 M3 12h10m4 0h4 M3 18h4m4 0h10 M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  close:'M6 6l12 12 M18 6L6 18',full:'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
+  clean:'M2 12Q12 -3 22 12Q12 27 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 2.8Q12 12 12 14 M12 17v.15'
+};
+function setIcon(element,key) {
+  element.querySelector('svg')?.remove();
+  element.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>');
+  element.setAttribute('aria-label',element.title);
+}
+function pause(value) {
+  state.paused=value;
+  byId('bPause').title=value?'继续模拟 (空格)':'暂停模拟 (空格)';
+  setIcon(byId('bPause'),value?'play':'pause');
+  byId('connection').textContent=value?'模拟暂停':'基地在线';
+  byId('signal').style.background=value?'#ebbd77':'';
+  if(sound) sound.setLevel();
+}
+function toggle(key) {
+  state[key]=!state[key];
+  if(key==='clean') document.body.classList.toggle('clean',state.clean);
+  if(key==='orbit' && state.orbit) {
+    stopCamera();
+    state.orbit=true;
+    closeMenus();
+  }
+  if(key==='labels') byId('labels').hidden=!state.labels;
+  if(key==='high') {
+    sampleDuration=0;
+    sampleFrames=0;
+    optics.resize();
+  }
+  if(key==='shadows') {
+    renderer.shadowMap.enabled=state.shadows;
+    sun.castShadow=state.shadows;
+    renderer.shadowMap.needsUpdate=true;
+  }
+  if(key==='sound') {
+    if(!sound) sound=createAudio();
+    if(sound) sound.setLevel();
+  }
+  if(key==='lights') notice(state.lights?'基地照明已开启':'基地照明已关闭');
+  if(key==='grow') notice(state.grow?'温室补光已开启':'温室进入暗周期');
+  updateButtons();
+}
+function setTime(fraction) {
+  state.day=clamp(fraction,0,.999);
+  state.cycle=false;
+  renderer.shadowMap.needsUpdate=true;
+  updateButtons();
+}
+function closeMenus() {
+  for(const id of ['cameras','sceneSettings','help']) byId(id).hidden=true;
+  for(const id of ['bCameras','bSettings']) byId(id).setAttribute('aria-expanded','false');
+}
+function menu(id,trigger) {
+  const opening=byId(id).hidden;
+  closeMenus();
+  if(opening) {
+    closeInspection();
+    byId(id).hidden=false;
+    if(trigger) byId(trigger).setAttribute('aria-expanded','true');
+  }
+}
+function tour() {
+  const shouldStart=!state.tour;
+  stopCamera();
+  if(shouldStart) {
+    tourClock=0;
+    tourIndex=0;
+    state.tour=true;
+    if(state.paused) pause(false);
+    preset(1,false,true);
+  }
+  updateButtons();
+}
+function createAudio() {
+  const AC=window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  const context=new AC(), gain=context.createGain();
+  gain.gain.value=0;
+  gain.connect(context.destination);
+  for(const frequency of [44,66.2,88.15,132.3]) {
+    const oscillator=context.createOscillator(), volume=context.createGain();
+    oscillator.type='sine';
+    oscillator.frequency.value=frequency;
+    volume.gain.value=.016;
+    oscillator.connect(volume).connect(gain);
+    oscillator.start();
+  }
+  function ping(frequency) {
+    const tone=context.createOscillator(), level=context.createGain();
+    tone.frequency.value=frequency;
+    level.gain.setValueAtTime(.068,context.currentTime);
+    level.gain.exponentialRampToValueAtTime(.0001,context.currentTime+.65);
+    tone.connect(level).connect(gain);
+    tone.start();
+    tone.stop(context.currentTime+.66);
+  }
+  function burn() {
+    const buffer=context.createBuffer(1,context.sampleRate*7,context.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/samples.length)*.58;
+    const source=context.createBufferSource(),filter=context.createBiquadFilter();
+    source.buffer=buffer;
+    filter.type='lowpass';
+    filter.frequency.value=183;
+    source.connect(filter).connect(gain);
+    source.start();
+  }
+  function setLevel() {
+    if(state.sound && context.state==='suspended') context.resume();
+    gain.gain.setTargetAtTime(state.sound && !state.paused ? .41 : 0,context.currentTime,.105);
+  }
+  return {ping,burn,setLevel};
+}
+function makeLabels() {
+  for(const item of sites) {
+    const label=document.createElement('div');
+    label.className='label';
+    label.textContent=item.label;
+    item.labelElement=label;
+    byId('labels').appendChild(label);
+  }
+  byId('labels').hidden=true;
+}
+function updateHud() {
+  const night=state.day<.25 || state.day>=.75;
+  if(nightLast!==night) {
+    nightLast=night;
+    byId('bNight').querySelector('span').textContent=night?'月昼':'月夜';
+    setIcon(byId('bNight'),night?'sun':'moon');
+  }
+  const hh=String(Math.floor(state.day*24)).padStart(2,'0');
+  const mm=String(Math.floor(state.day*1440)%60).padStart(2,'0');
+  const stamp=(night?'月夜':'月昼')+'  '+hh+':'+mm;
+  if(byId('clock').textContent!==stamp) byId('clock').textContent=stamp;
+  if(state.cycle || document.activeElement!==byId('time')) byId('time').value=Math.round(state.day*1000);
+  const label=flight.active?'跟踪':'发射';
+  const launchButton=byId('bLaunch').querySelector('span');
+  if(launchButton.textContent!==label) launchButton.textContent=label;
+  if(current?.status) byId('insStat').textContent=current.status();
+  if(flight.active && !state.clean) {
+    byId('mission').textContent='静海一号 · '+flight.stage;
+    const altitude=flight.elapsed<6 ? 'T−'+Math.ceil(6-flight.elapsed).toString().padStart(2,'0') :
+      Math.round(flight.height)+' M';
+    byId('telemetry').textContent='TRQ 01  /  '+altitude;
+  } else if(!lastEvent || state.time-lastEventAt>8) {
+    const brief='静海东部 · 月球正面';
+    if(byId('mission').textContent!==brief) byId('mission').textContent=brief;
+    byId('telemetry').textContent='0.674° N   23.473° E';
+    lastEvent='idle';
+  }
+  if(!state.labels) return;
+  const occupied=[];
+  for(const item of sites) {
+    const point=actorPosition(item);
+    point.y+=4;
+    point.project(camera);
+    const x=(point.x+1)*innerWidth/2, y=(1-point.y)*innerHeight/2;
+    const visible=point.z<1 && point.z>0 && x>56 && x<innerWidth-56 && y>102 && y<innerHeight-88 &&
+      !occupied.some(p=>Math.abs(x-p.x)<108 && Math.abs(y-p.y)<40);
+    const label=item.labelElement;
+    label.hidden=!visible;
+    if(visible) {
+      occupied.push({x,y});
+      label.style.left=x+'px';
+      label.style.top=y+'px';
+    }
+  }
+}
+
+const ray=new T.Raycaster();
+function pick(x,y) {
+  ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);
+  const targets=[...actors,...sites].map(item=>item.obj);
+  const hits=ray.intersectObjects(targets,true);
+  const floor=ray.intersectObject(land.surface)[0];
+  for(const hit of hits) {
+    if(floor && hit.distance>floor.distance) break;
+    let node=hit.object;
+    if(node.material?.transparent) continue;
+    while(node && !node.userData.actor && !node.userData.site) node=node.parent;
+    if(!node) continue;
+    if(node.userData.actor) {
+      const item=node.userData.actor;
+      if(item.onSelect) item.onSelect();
+      else follow(item);
+      return;
+    }
+    const item=node.userData.site;
+    stopCamera();
+    view.number=-1;
+    inspect(item);
+    updateButtons();
+    setViewName(item.label,item.code);
+    fly(actorPosition(item),view.yaw,.26,item.distance);
+    if(item.action) item.action();
+    return;
+  }
+  if(floor && !state.paused) eject(floor.point.x,floor.point.y+.08,floor.point.z,44,.36,2.1,1.75);
+}
+function bindControls() {
+  document.querySelectorAll('[data-icon]').forEach(el=>setIcon(el,el.dataset.icon));
+  document.querySelectorAll('[data-flag]').forEach(el=>{el.onclick=()=>toggle(el.dataset.flag);});
+  document.querySelectorAll('[data-close]').forEach(el=>{el.onclick=closeMenus;});
+  shots.forEach(([label,code,yaw,pitch,distance,coords,id],number)=>{
+    const button=document.createElement('button');
+    button.id=id;
+    button.innerHTML=label+'<kbd>'+String(number).toUpperCase()+'</kbd>';
+    button.onclick=()=>preset(number);
+    byId('cameraList').appendChild(button);
+  });
+  const events={
+    bTour:tour, bPause:()=>pause(!state.paused), bNight:()=>setTime(nightLast ? .27 : .86),
+    bCameras:()=>menu('cameras','bCameras'), bSettings:()=>menu('sceneSettings','bSettings'),
+    bLaunch:()=>flight.launch(true), bHelp:()=>menu('help'), bGuide:()=>menu('help'), helpClose:closeMenus,
+    bClean:()=>toggle('clean'), restore:()=>toggle('clean'), bReset:()=>preset(1),
+    bHopper:()=>{jump.dispatch();closeMenus();follow(jump.hopper.userData.actor);},
+    bCargo:()=>{jump.dispatchCargo();closeMenus();follow(jump.freightShip.userData.actor);},
+    bMeteor:()=>{region.shower();closeMenus();}, inspectX:()=>{closeInspection();stopCamera();},
+    bSpeed:()=>{
+      state.speed=state.speed===4?1:state.speed*2;
+      byId('bSpeed').querySelector('span').textContent=state.speed+'×';
+    },
+    bFull:async()=>{
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {notice('当前窗口无法切换全屏');}
+    }
+  };
+  for(const [id,listener] of Object.entries(events)) byId(id).onclick=listener;
+  byId('time').oninput=event=>setTime(+event.target.value/1000);
+  const keys={g:'bLaunch',c:'bTour',j:'bHopper',s:'bSpeed',t:'bCycle',b:'bLabels',m:'bMeteor',
+    l:'bLights',p:'bPatrol',r:'bReset',h:'bHelp','?':'bHelp',f:'bClean',' ':'bPause'};
+  addEventListener('keydown',event=>{
+    if(event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+    const k=event.key.toLowerCase();
+    if(k==='escape') {
+      closeMenus();
+      closeInspection();
+      stopCamera();
+      if(state.clean) toggle('clean');
+    } else if(/^\d$/.test(k)) preset(Number(k));
+    else if(shots.has(k)) preset(k);
+    else if(keys[k]) {
+      event.preventDefault();
+      byId(keys[k]).click();
+    }
+  });
+  const pointers=new Map();
+  let dragLength=0, pan=false, dismissed=false;
+  canvas.addEventListener('pointerdown',e=>{
+    dismissed=['cameras','sceneSettings','help'].some(id=>!byId(id).hidden);
+    closeMenus();
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('drag');
+    pan=e.button===1 || e.button===2 || e.shiftKey;
+    dragLength=pointers.size>1?99:0;
+  });
+  function takeControl() {
+    if(view.move || state.tour || state.orbit || view.follow) stopCamera();
+    if(view.number!==-1) {
+      view.number=-1;
+      setViewName('自由视角','FREE CAMERA');
+      updateButtons();
+    }
+  }
+  canvas.addEventListener('pointermove',e=>{
+    const prev=pointers.get(e.pointerId);
+    if(!prev) return;
+    const dx=e.clientX-prev[0],dy=e.clientY-prev[1];
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    dragLength+=Math.abs(dx)+Math.abs(dy);
+    if(dragLength<4) return;
+    takeControl();
+    if(pointers.size>1) {
+      const other=Array.from(pointers).find(([id])=>id!==e.pointerId)[1];
+      const before=Math.hypot(prev[0]-other[0],prev[1]-other[1]);
+      const now=Math.hypot(e.clientX-other[0],e.clientY-other[1]);
+      view.distance=clamp(view.distance*before/Math.max(1,now),2,740);
+    } else if(pan) {
+      const amount=view.distance*.00129;
+      view.target.x=clamp(view.target.x+amount*(-Math.cos(view.yaw)*dx+Math.sin(view.yaw)*dy),-370,370);
+      view.target.z=clamp(view.target.z+amount*(Math.sin(view.yaw)*dx+Math.cos(view.yaw)*dy),-370,370);
+    } else {
+      view.yaw-=dx*.0052;
+      view.pitch=clamp(view.pitch+dy*.004,-.44,1.562);
+    }
+  });
+  function release(e) {
+    pointers.delete(e.pointerId);
+    if(!pointers.size) canvas.classList.remove('drag');
+  }
+  canvas.addEventListener('pointerup',e=>{
+    release(e);
+    if(!dismissed && !pan && dragLength<5 && !pointers.size) pick(e.clientX,e.clientY);
+  });
+  canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('dblclick',()=>preset(1));
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(state.tour || view.move) takeControl();
+    view.distance=clamp(view.distance*Math.exp(clamp(e.deltaY,-135,135)*.00096),2,740);
+  },{passive:false});
+  addEventListener('resize',resize);
+}
+function meteorField() {
+  let timer=14,until=0;
+  const tracks=[];
+  const material=lit(0xc5deff,2.86,false);
+  for(let i=0;i<7;i++) {
+    const streak=mesh(scene,beamShape,material);
+    streak.visible=false;
+    tracks.push({streak,age:2,start:V(),delta:V()});
+  }
+  updates.push((t,dt)=>{
+    timer-=dt;
+    if(timer<=0) {
+      const shot=tracks.find(item=>item.age>1.6);
+      if(shot) {
+        shot.age=0;
+        const direction=camera.getWorldDirection(V());
+        const a=Math.atan2(direction.x,direction.z)+random(-.59,.59);
+        shot.start.set(Math.sin(a)*2270,random(460,730),Math.cos(a)*2270);
+        shot.delta.set(Math.cos(a)*random(270,510),-265,-Math.sin(a)*360);
+        shot.streak.quaternion.setFromUnitVectors(axisY,shot.delta.clone().normalize());
+      }
+      timer=t<until?.32:random(26,47);
+    }
+    for(const item of tracks) {
+      item.age+=dt;
+      item.streak.visible=item.age<1.45;
+      if(item.streak.visible) {
+        item.streak.position.copy(item.start).addScaledVector(item.delta,item.age);
+        item.streak.scale.set(.66,87*Math.sin(item.age/1.45*Math.PI),.66);
+      }
+    }
+  });
+  return {shower(){timer=0;until=state.time+8;announce('高空流星群','SKY  /  TRANSIT');}};
+}
+
+function simulate(dt) {
+  const tick=state.paused?0:dt*state.speed;
+  state.time+=tick;
+  if(state.cycle) {
+    state.day+=tick/1600;
+    if(state.day>=1) {state.day-=1;state.sol++;}
+  }
+  for(const update of updates) update(state.time,tick);
+}
+function draw(dt) {
+  // Use cached originals immediately. During playback, spread uploads over frames.
+  const upgrading=detailQueue.length>0;
+  if(upgrading) {
+    do { applyDetail(); } while(frame===0 && detailQueue.length);
+  }
+  if(!window.__freeze) placeCamera(dt);
+  const day=updateLight();
+  updateHud();
+  optics.render(day);
+  if((frame===0 || upgrading) && !remainingDetails) performance.mark('full-quality');
+  frame++;
+}
+let previous=0;
+function animate(now) {
+  const elapsed=previous?(now-previous)/1000:0;
+  previous=now;
+  const dt=Math.min(.2,elapsed);
+  if(elapsed>0) actualFps=lerp(actualFps,1/elapsed,.075);
+  balanceResolution(elapsed);
+  simulate(dt);
+  draw(dt);
+  requestAnimationFrame(animate);
+}
+// Reassemble the larger maps from parallel requests. Elevations are lossless
+// because the terrain, rocks and camera floor need the exact same samples.
+async function loadStrips(urls) {
+  const loader=new T.ImageLoader();
+  const strips=await Promise.all(urls.map(url=>loader.loadAsync(url)));
+  const atlas=document.createElement('canvas');
+  atlas.width=strips[0].width;
+  atlas.height=strips.length*strips[0].height;
+  const ctx=atlas.getContext('2d');
+  strips.forEach((strip,i)=>ctx.drawImage(strip,0,i*strip.height));
+  return new T.CanvasTexture(atlas);
+}
+
+const detailQueue=[];
+let remainingDetails=0;
+async function fetchDetail(key,url) {
+  const loader=new T.ImageLoader();
+  for(let attempt=0;attempt<2;attempt++) {
+    try {
+      const image=await loader.loadAsync(url);
+      if(image.decode) await image.decode();
+      detailQueue.push({key,image});
+      return;
+    } catch(error) {
+      if(attempt===0) await new Promise(resolve=>setTimeout(resolve,1500));
+      else console.warn('保留预览纹理',key,error);
+    }
+  }
+}
+
+// Replace pixels in place. The terrain shader, rocks, orrery and sky keep
+// their original texture references, filtering and wrapping modes.
+function applyDetail() {
+  const {key,image}=detailQueue.shift();
+  const map=assets[key];
+  map.image=image;
+  map.format=T.RGBFormat;
+  map.needsUpdate=true;
+  remainingDetails--;
+}
+
+async function loadTextures() {
+  const {images,previews={}}=Object.assign({"images": {"ridges": "assets/highlands.jpg?v=de95f3caac07", "galaxy": "assets/galaxy.jpg?v=92b2bca4f8b3", "earth": "assets/earth-day.jpg?v=2faa400d1ead", "clouds": "assets/earth_clouds_1024.jpg?v=e70b5e7c1047", "cities": "assets/earth_lights_2048.jpg?v=f9d465bb16d0", "soil": "assets/regolith.jpg?v=83a2721e65b7", "soilNormal": "assets/regolith-normal.jpg?v=e8dec4a2e1b6", "rock": "assets/basalt.jpg?v=dc554be7c115", "rockNormal": "assets/basalt-normal.jpg?v=54cab63dca5e", "height": "assets/height.png?v=cc32790bc29c"}, "previews": {"ridges": ["assets/preview/ridges-0.jpg?v=444f972b48f1", "assets/preview/ridges-1.jpg?v=119fb37d3beb"], "galaxy": ["assets/preview/galaxy.webp?v=7a9f860ad881"], "earth": ["assets/preview/earth.webp?v=3daa257e1b79"], "clouds": ["assets/preview/clouds.webp?v=a27c3933b5c5"], "cities": ["assets/preview/cities.webp?v=0806e42b614d"], "soil": ["assets/preview/soil.webp?v=13a9b38c893f"], "soilNormal": ["assets/preview/soilNormal.webp?v=3fd4643214d6"], "rock": ["assets/preview/rock.webp?v=cb56bf8deca9"], "rockNormal": ["assets/preview/rockNormal.webp?v=d701690f7349"], "height": ["assets/preview/height-0.webp?v=dc5e2d9a6e71", "assets/preview/height-1.webp?v=9a6d8e8b72d2", "assets/preview/height-2.webp?v=b68dd979e76c", "assets/preview/height-3.webp?v=85a1a2348848"]}});
+  const loader=new T.TextureLoader();
+  const details=new Set();
+  let loaded=0;
+  const keys=Object.keys(images);
+  await Promise.all(keys.map(async key=>{
+    const urls=previews[key];
+    let map;
+    if(urls) {
+      try {
+        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls);
+        if(key!=='height') details.add(key);
+      } catch {
+        // The originals also cover browsers without WebP support.
+        map=await loader.loadAsync(images[key]);
+      }
+    } else {
+      map=await loader.loadAsync(images[key]);
+    }
+    if(!['height','ridges'].includes(key)) map.wrapS=map.wrapT=T.RepeatWrapping;
+    if(key==='soil' || key==='rock') map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    assets[key]=map;
+    loaded++;
+    byId('pfill').style.width=(5+17*loaded/keys.length)+'%';
+  }));
+  remainingDetails=details.size;
+  for(const key of keys) {
+    if(details.has(key)) fetchDetail(key,images[key]);
+  }
+}
+
+async function load() {
+  async function stage(percent,message) {
+    byId('pfill').style.width=percent+'%';
+    byId('pstat').textContent=message;
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  const textures=loadTextures();
+  initMaterials();
+  await textures;
+  await stage(23,'生成静海地形');
+  backdrop=buildSpace();
+  land=buildTerrain();
+  await stage(46,'接通栖居区与空港');
+  buildDistricts();
+  industrialZone();
+  const route=buildRoutes();
+  serviceInfrastructure();
+  await stage(68,'调度地面车辆与轨道交通');
+  flight=launchComplex();
+  jump=airTraffic();
+  life=buildOperations(route);
+  region=meteorField();
+  await stage(85,'校准光照与镜头');
+  optics=createOptics();
+  resize();
+  bindControls();
+  makeLabels();
+  preset(1,true);
+  simulate(0);
+  draw(0);
+  window.__three={THREE:T,scene,camera,renderer};
+  window.__setTime=setTime;
+  window.__dbg=()=>({
+    errors:window.__errors.slice(0,8), ready:!!window.__ready, fps:Math.round(actualFps),
+    draws:renderer.info.render.calls,tris:renderer.info.render.triangles,pois:sites.length,actors:actors.length,
+    textures:Object.keys(assets).length,fullQuality:remainingDetails===0,hdr:optics.hdr,time:state.time,day:state.day,paused:state.paused,
+    stage:flight.stage,height:flight.height,vehicle:life.trucks[0].unit.position.toArray(),
+    batches:oreDelivery.batches,unloading:oreDelivery.unloading,
+    train:freight.position.toArray(),camera:view.number,tour:state.tour
+  });
+  await stage(100,'已连接静海基地');
+  byId('loading').style.opacity='0';
+  setTimeout(()=>{byId('loading').hidden=true;window.__ready=true;},520);
+  requestAnimationFrame(animate);
+}
+load().catch(error=>{
+  byId('pstat').textContent='场景加载失败 · '+(error.message || '请检查 WebGL 支持');
+  console.error(error);
+  window.__errors.push(String(error));
+});
+})();
+</script>
+</body>
+</html>
+{% endraw %}

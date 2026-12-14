@@ -2,6 +2,10 @@
 (function () {
 'use strict';
 
+if(!window.THREE) {
+  document.getElementById('pstat').textContent='渲染引擎加载失败 · 请刷新页面重试';
+  return;
+}
 const T = THREE;
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -833,10 +837,16 @@ function simulate(dt) {
   for(const update of updates) update(state.time,tick);
 }
 function draw(dt) {
+  // Use cached originals immediately. During playback, spread uploads over frames.
+  const upgrading=detailQueue.length>0;
+  if(upgrading) {
+    do { applyDetail(); } while(frame===0 && detailQueue.length);
+  }
   if(!window.__freeze) placeCamera(dt);
   const day=updateLight();
   updateHud();
   optics.render(day);
+  if((frame===0 || upgrading) && !remainingDetails) performance.mark('full-quality');
   frame++;
 }
 let previous=0;
@@ -850,22 +860,89 @@ function animate(now) {
   draw(dt);
   requestAnimationFrame(animate);
 }
-async function load() {
-  const images=Object.assign(/*__ASSETS__*/);
+// Reassemble the larger maps from parallel requests. Elevations are lossless
+// because the terrain, rocks and camera floor need the exact same samples.
+async function loadStrips(urls) {
+  const loader=new T.ImageLoader();
+  const strips=await Promise.all(urls.map(url=>loader.loadAsync(url)));
+  const atlas=document.createElement('canvas');
+  atlas.width=strips[0].width;
+  atlas.height=strips.length*strips[0].height;
+  const ctx=atlas.getContext('2d');
+  strips.forEach((strip,i)=>ctx.drawImage(strip,0,i*strip.height));
+  return new T.CanvasTexture(atlas);
+}
+
+const detailQueue=[];
+let remainingDetails=0;
+async function fetchDetail(key,url) {
+  const loader=new T.ImageLoader();
+  for(let attempt=0;attempt<2;attempt++) {
+    try {
+      const image=await loader.loadAsync(url);
+      if(image.decode) await image.decode();
+      detailQueue.push({key,image});
+      return;
+    } catch(error) {
+      if(attempt===0) await new Promise(resolve=>setTimeout(resolve,1500));
+      else console.warn('保留预览纹理',key,error);
+    }
+  }
+}
+
+// Replace pixels in place. The terrain shader, rocks, orrery and sky keep
+// their original texture references, filtering and wrapping modes.
+function applyDetail() {
+  const {key,image}=detailQueue.shift();
+  const map=assets[key];
+  map.image=image;
+  map.format=T.RGBFormat;
+  map.needsUpdate=true;
+  remainingDetails--;
+}
+
+async function loadTextures() {
+  const {images,previews={}}=Object.assign(/*__ASSETS__*/);
   const loader=new T.TextureLoader();
-  await Promise.all(Object.entries(images).map(async ([key,url])=>{
-    const map=await loader.loadAsync(url);
+  const details=new Set();
+  let loaded=0;
+  const keys=Object.keys(images);
+  await Promise.all(keys.map(async key=>{
+    const urls=previews[key];
+    let map;
+    if(urls) {
+      try {
+        map=urls.length===1 ? await loader.loadAsync(urls[0]) : await loadStrips(urls);
+        if(key!=='height') details.add(key);
+      } catch {
+        // The originals also cover browsers without WebP support.
+        map=await loader.loadAsync(images[key]);
+      }
+    } else {
+      map=await loader.loadAsync(images[key]);
+    }
     if(!['height','ridges'].includes(key)) map.wrapS=map.wrapT=T.RepeatWrapping;
     if(key==='soil' || key==='rock') map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     assets[key]=map;
+    loaded++;
+    byId('pfill').style.width=(5+17*loaded/keys.length)+'%';
   }));
+  remainingDetails=details.size;
+  for(const key of keys) {
+    if(details.has(key)) fetchDetail(key,images[key]);
+  }
+}
+
+async function load() {
   async function stage(percent,message) {
     byId('pfill').style.width=percent+'%';
     byId('pstat').textContent=message;
     await new Promise(resolve=>requestAnimationFrame(resolve));
   }
-  await stage(23,'生成静海地形');
+  const textures=loadTextures();
   initMaterials();
+  await textures;
+  await stage(23,'生成静海地形');
   backdrop=buildSpace();
   land=buildTerrain();
   await stage(46,'接通栖居区与空港');
@@ -891,7 +968,7 @@ async function load() {
   window.__dbg=()=>({
     errors:window.__errors.slice(0,8), ready:!!window.__ready, fps:Math.round(actualFps),
     draws:renderer.info.render.calls,tris:renderer.info.render.triangles,pois:sites.length,actors:actors.length,
-    textures:Object.keys(assets).length,hdr:optics.hdr,time:state.time,day:state.day,paused:state.paused,
+    textures:Object.keys(assets).length,fullQuality:remainingDetails===0,hdr:optics.hdr,time:state.time,day:state.day,paused:state.paused,
     stage:flight.stage,height:flight.height,vehicle:life.trucks[0].unit.position.toArray(),
     batches:oreDelivery.batches,unloading:oreDelivery.unloading,
     train:freight.position.toArray(),camera:view.number,tour:state.tour
